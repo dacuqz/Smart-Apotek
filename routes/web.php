@@ -1,0 +1,107 @@
+<?php
+
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CashFlowController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DrugController;
+use App\Http\Controllers\ExpenseController;
+use App\Http\Controllers\PatientController;
+use App\Http\Controllers\PosController;
+use App\Http\Controllers\PurchaseOrderController;
+use App\Http\Controllers\SalesReportController;
+use App\Http\Controllers\SettingController;
+use App\Http\Controllers\StockCardController;
+use App\Http\Controllers\StockOpnameController;
+use App\Http\Middleware\CheckPermission;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    Route::get('/', [DashboardController::class, 'index'])
+        ->middleware(CheckPermission::class . ':dashboard')
+        ->name('dashboard');
+
+    Route::middleware(CheckPermission::class . ':pos')->group(function () {
+        Route::get('/pos', [PosController::class, 'index'])->name('pos.index');
+        Route::post('/pos', [PosController::class, 'store'])->name('pos.store');
+        Route::get('/pos/receipt/{sale}', [PosController::class, 'receipt'])->name('pos.receipt');
+    });
+
+    Route::get('/sales-reports', [SalesReportController::class, 'index'])
+        ->middleware(CheckPermission::class . ':reports')
+        ->name('reports.index');
+
+    Route::get('/drugs', [DrugController::class, 'index'])
+        ->middleware(CheckPermission::class . ':drugs_view')
+        ->name('drugs.index');
+
+    Route::get('/stock-cards', [StockCardController::class, 'index'])
+        ->middleware(CheckPermission::class . ':drugs_view')
+        ->name('stock-cards.index');
+
+    Route::middleware(CheckPermission::class . ':drugs_manage')->group(function () {
+        Route::post('/drugs', [DrugController::class, 'store'])->name('drugs.store');
+        Route::post('/drugs/import', [DrugController::class, 'import'])->name('drugs.import');
+        Route::put('/drugs/{drug}', [DrugController::class, 'update'])->name('drugs.update');
+        Route::post('/drugs/{drug}/batches', [DrugController::class, 'storeBatch'])->name('drugs.batches.store');
+        Route::post('/drugs/{drug}/tiers', [DrugController::class, 'storeTier'])->name('drugs.tiers.store');
+        Route::delete('/drug-tiers/{drugPriceTier}', [DrugController::class, 'destroyTier'])->name('drugs.tiers.destroy');
+        Route::post('/drug-categories', [DrugController::class, 'storeCategory'])->name('drug-categories.store');
+        Route::delete('/drug-categories/{drugCategory}', [DrugController::class, 'destroyCategory'])->name('drug-categories.destroy');
+        Route::post('/drug-units', [DrugController::class, 'storeUnit'])->name('drug-units.store');
+        Route::delete('/drug-units/{drugUnit}', [DrugController::class, 'destroyUnit'])->name('drug-units.destroy');
+    });
+
+    Route::middleware(CheckPermission::class . ':patients')->group(function () {
+        Route::get('/patients', [PatientController::class, 'index'])->name('patients.index');
+        Route::get('/patients/{patient}', [PatientController::class, 'show'])->name('patients.show');
+        Route::post('/patients', [PatientController::class, 'store'])->name('patients.store');
+        Route::put('/patients/{patient}', [PatientController::class, 'update'])->name('patients.update');
+    });
+
+    Route::middleware(CheckPermission::class . ':receivables')->group(function () {
+        Route::get('/receivables', [PosController::class, 'receivables'])->name('receivables.index');
+        Route::post('/receivables/settle', [PosController::class, 'settleReceivables'])->name('receivables.settle');
+    });
+
+    Route::middleware(CheckPermission::class . ':purchases')->group(function () {
+        Route::get('/purchases', [PurchaseOrderController::class, 'index'])->name('purchases.index');
+        Route::post('/suppliers', [PurchaseOrderController::class, 'storeSupplier'])->name('suppliers.store');
+        Route::get('/purchases/create', [PurchaseOrderController::class, 'create'])->name('purchases.create');
+        Route::post('/purchases', [PurchaseOrderController::class, 'store'])->name('purchases.store');
+        Route::get('/purchases/{purchase}', [PurchaseOrderController::class, 'show'])->name('purchases.show');
+        Route::post('/purchases/{purchase}/receive', [PurchaseOrderController::class, 'receive'])->name('purchases.receive');
+        Route::post('/purchases/{purchase}/pay', [PurchaseOrderController::class, 'markAsPaid'])->name('purchases.pay');
+    });
+
+    Route::middleware(CheckPermission::class . ':opnames')->group(function () {
+        Route::get('/opnames', [StockOpnameController::class, 'index'])->name('opnames.index');
+        Route::get('/opnames/lookup', [StockOpnameController::class, 'lookup'])->name('opnames.lookup');
+        Route::post('/opnames', [StockOpnameController::class, 'store'])->name('opnames.store');
+    });
+
+    Route::middleware(CheckPermission::class . ':expenses')->group(function () {
+        Route::get('/expenses', [ExpenseController::class, 'index'])->name('expenses.index');
+        Route::post('/expenses', [ExpenseController::class, 'store'])->name('expenses.store');
+        Route::delete('/expenses/{cashFlow}', [ExpenseController::class, 'destroy'])->name('expenses.destroy');
+        Route::post('/expense-categories', [ExpenseController::class, 'storeCategory'])->name('expense-categories.store');
+        Route::delete('/expense-categories/{expenseCategory}', [ExpenseController::class, 'destroyCategory'])->name('expense-categories.destroy');
+    });
+
+    Route::middleware(CheckPermission::class . ':cashflows')->group(function () {
+        Route::get('/cashflows', [CashFlowController::class, 'index'])->name('cashflows.index');
+        Route::post('/cashflows', [CashFlowController::class, 'store'])->name('cashflows.store');
+    });
+
+    Route::middleware(CheckPermission::class . ':settings')->group(function () {
+        Route::get('/settings', [SettingController::class, 'edit'])->name('settings.edit');
+        Route::put('/settings', [SettingController::class, 'update'])->name('settings.update');
+        Route::post('/users', [AuthController::class, 'storeUser'])->name('users.store');
+        Route::put('/users/{user}', [AuthController::class, 'updateUser'])->name('users.update');
+        Route::delete('/users/{user}', [AuthController::class, 'destroyUser'])->name('users.destroy');
+    });
+});
