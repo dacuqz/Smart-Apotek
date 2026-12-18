@@ -69,60 +69,6 @@
     </form>
 </div>
 
-<!-- Pengelolaan Master Kategori Obat & Satuan Obat -->
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
-    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
-            <div>
-                <h3 class="text-sm font-bold text-slate-700">Daftar Kategori Obat ({{ $categories->count() }})</h3>
-                <p class="text-xs text-slate-500">Tambahkan jenis kategori obat secara manual.</p>
-            </div>
-            <form action="{{ route('drug-categories.store') }}" method="POST" class="flex gap-1.5">
-                @csrf
-                <input type="text" name="name" required placeholder="Misal: Antibiotik, Sirup" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">
-                <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap">+ Kategori</button>
-            </form>
-        </div>
-        <div class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto">
-            <?php foreach ($categories as $cat): ?>
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-800 border border-sky-200">
-                    {{ $cat->name }}
-                    <form action="{{ route('drug-categories.destroy', $cat) }}" method="POST" onsubmit="return confirm('Hapus kategori {{ $cat->name }}?')" class="inline">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="text-sky-400 hover:text-rose-600 font-bold ml-0.5">&times;</button>
-                    </form>
-                </span>
-            <?php endforeach; ?>
-        </div>
-    </div>
-
-    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
-            <div>
-                <h3 class="text-sm font-bold text-slate-700">Daftar Satuan Obat ({{ $units->count() }})</h3>
-                <p class="text-xs text-slate-500">Tambahkan satuan agar muncul sebagai pilihan obat.</p>
-            </div>
-            <form action="{{ route('drug-units.store') }}" method="POST" class="flex gap-1.5">
-                @csrf
-                <input type="text" name="name" required placeholder="Misal: Strip, Box, Btl" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">
-                <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap">+ Satuan</button>
-            </form>
-        </div>
-        <div class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto">
-            <?php foreach ($units as $u): ?>
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
-                    {{ $u->name }}
-                    <form action="{{ route('drug-units.destroy', $u) }}" method="POST" onsubmit="return confirm('Hapus satuan {{ $u->name }}?')" class="inline">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="text-slate-400 hover:text-rose-600 font-bold ml-0.5">&times;</button>
-                    </form>
-                </span>
-            <?php endforeach; ?>
-        </div>
-    </div>
-</div>
 
 <!-- Form Tambah Item Obat Baru -->
 <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm mb-6">

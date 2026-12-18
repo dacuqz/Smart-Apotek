@@ -273,49 +273,6 @@ class DrugController extends Controller
         return back()->with('success', "Import selesai: {$created} obat baru ditambahkan, {$updated} obat diperbarui.");
     }
 
-    public function storeCategory(Request $request)
-    {
-        $validated =$request->validate([
-            'name' => 'required|string|max:80|unique:drug_categories,name',
-        ]);
-
-        $catName = $this->cleanText($validated['name']);
-        DrugCategory::create(['name' => $catName]);
-
-        return back()->with('success', "Kategori obat \"{$catName}\" berhasil ditambahkan.");
-    }
-
-    public function destroyCategory(DrugCategory $drugCategory)
-    {
-        if (Drug::where('category', $drugCategory->name)->exists()) {
-            return back()->with('error', "Kategori \"{$drugCategory->name}\" tidak dapat dihapus karena masih digunakan pada data obat.");
-        }
-
-        $drugCategory->delete();
-        return back()->with('success', 'Kategori obat berhasil dihapus dari daftar.');
-    }
-
-    public function storeUnit(Request $request)
-    {
-        $validated =$request->validate([
-            'name' => 'required|string|max:50|unique:drug_units,name',
-        ]);
-
-        $unitName = $this->cleanText($validated['name']);
-        DrugUnit::create(['name' => $unitName]);
-
-        return back()->with('success', "Satuan \"{$unitName}\" berhasil ditambahkan ke daftar.");
-    }
-
-    public function destroyUnit(DrugUnit $drugUnit)
-    {
-        if (Drug::where('unit', $drugUnit->name)->exists()) {
-            return back()->with('error', "Satuan \"{$drugUnit->name}\" tidak dapat dihapus karena masih digunakan.");
-        }
-
-        $drugUnit->delete();
-        return back()->with('success', 'Satuan obat berhasil dihapus dari daftar.');
-    }
 
     public function store(Request $request)
     {
