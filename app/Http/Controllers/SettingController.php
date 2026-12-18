@@ -39,4 +39,19 @@ class SettingController extends Controller
 
         return back()->with('success', 'Pengaturan profil apotek, template, & ukuran kertas nota berhasil disimpan.');
     }
+
+    public function uploadLogo(Request $request)
+    {
+        if (strtolower($request->user()->role ?? '') !== 'admin') {
+            abort(403, 'Hanya admin yang dapat mengunggah logo apotek.');
+        }
+
+        $request->validate([
+            'logo' => 'required|image|max:2048',
+        ]);
+
+        $request->file('logo')->storeAs('branding', 'logo.png', 'public');
+
+        return back()->with('success', 'Logo apotek berhasil diperbarui.');
+    }
 }

@@ -24,6 +24,7 @@ Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::post('/profile/avatar', [AuthController::class, 'uploadAvatar'])->name('profile.avatar');
 
     Route::get('/', [DashboardController::class, 'index'])
         ->middleware(CheckPermission::class . ':dashboard')
@@ -122,6 +123,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware(CheckPermission::class . ':settings')->group(function () {
         Route::get('/settings', [SettingController::class, 'edit'])->name('settings.edit');
         Route::put('/settings', [SettingController::class, 'update'])->name('settings.update');
+        Route::post('/settings/logo', [SettingController::class, 'uploadLogo'])->name('settings.logo.upload');
         Route::post('/users', [AuthController::class, 'storeUser'])->name('users.store');
         Route::put('/users/{user}', [AuthController::class, 'updateUser'])->name('users.update');
         Route::delete('/users/{user}', [AuthController::class, 'destroyUser'])->name('users.destroy');

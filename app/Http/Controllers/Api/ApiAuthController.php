@@ -43,6 +43,7 @@ class ApiAuthController extends Controller
                     ? array_keys(User::AVAILABLE_PERMISSIONS)
                     : ($user->permissions ?? []),
                 'pharmacy_name' => $setting->pharmacy_name ?? 'Apotek Maranatha',
+                'avatar_url'    => $user->avatar_url,
             ],
         ]);
     }
@@ -63,7 +64,30 @@ class ApiAuthController extends Controller
                     ? array_keys(User::AVAILABLE_PERMISSIONS)
                     : ($user->permissions ?? []),
                 'pharmacy_name' => $setting->pharmacy_name ?? 'Apotek Maranatha',
+                'avatar_url'    => $user->avatar_url,
             ],
+        ]);
+    }
+
+    public function uploadAvatar(Request $request)
+    {
+        $request->validate([
+            'avatar' => 'required|image|max:2048',
+        ]);
+
+        $user = $request->user();
+
+        if ($user->avatar_path && \Illuminate\Support\Facades\Storage::disk('public')->exists($user->avatar_path)) {
+            \Illuminate\Support\Facades\Storage::disk('public')->delete($user->avatar_path);
+        }
+
+        $path = $request->file('avatar')->store('avatars', 'public');
+        $user->update(['avatar_path' => $path]);
+
+        return response()->json([
+            'success'    => true,
+            'message'    => 'Foto profil berhasil diperbarui.',
+            'avatar_url' => $user->avatar_url,
         ]);
     }
 

@@ -114,4 +114,22 @@ class AuthController extends Controller
         $user->delete();
         return back()->with('success', 'Akun pengguna berhasil dihapus.');
     }
+
+    public function uploadAvatar(Request $request)
+    {
+        $request->validate([
+            'avatar' => 'required|image|max:2048',
+        ]);
+
+        $user = $request->user();
+
+        if ($user->avatar_path && \Illuminate\Support\Facades\Storage::disk('public')->exists($user->avatar_path)) {
+            \Illuminate\Support\Facades\Storage::disk('public')->delete($user->avatar_path);
+        }
+
+        $path = $request->file('avatar')->store('avatars', 'public');
+        $user->update(['avatar_path' => $path]);
+
+        return back()->with('success', 'Foto profil berhasil diperbarui.');
+    }
 }

@@ -186,9 +186,14 @@ $t = $themes[$activeTheme] ?? $themes['emerald_dark'];
         <div>
             <div class="px-5 py-4 border-b {{ $t['sidebar_border'] }} flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-lg {{ $t['logo_bg'] }} flex items-center justify-center font-extrabold shadow">
-                        +
-                    </div>
+                    @if(\Illuminate\Support\Facades\Storage::disk('public')->exists('branding/logo.png'))
+                        <img src="{{ asset('storage/branding/logo.png') }}?v={{ filemtime(storage_path('app/public/branding/logo.png')) }}"
+                             alt="Logo" class="w-8 h-8 rounded-lg object-contain bg-white p-0.5 shadow">
+                    @else
+                        <div class="w-8 h-8 rounded-lg {{ $t['logo_bg'] }} flex items-center justify-center font-extrabold shadow">
+                            +
+                        </div>
+                    @endif
                     <div>
                         <h1 class="font-bold text-sm {{ $t['brand_title'] }} leading-tight">{{ $appSetting->pharmacy_name }}</h1>
                         <p class="text-[11px] {{ $t['brand_sub'] }}">Sistem Apotek</p>
@@ -272,9 +277,13 @@ $t = $themes[$activeTheme] ?? $themes['emerald_dark'];
                     <div class="text-xs font-bold leading-tight">{{ $u->name }}</div>
                     <div class="text-[10px] uppercase {{ $t['topbar_accent'] }} font-semibold">{{ $u->role }}</div>
                 </div>
-                <div class="w-8 h-8 rounded-full {{ $t['avatar_bg'] }} font-extrabold text-xs flex items-center justify-center uppercase">
-                    {{ substr($u->name, 0, 2) }}
-                </div>
+                @if($u->avatar_url)
+                    <img src="{{ $u->avatar_url }}" alt="Avatar" class="w-8 h-8 rounded-full object-cover border border-white/30">
+                @else
+                    <div class="w-8 h-8 rounded-full {{ $t['avatar_bg'] }} font-extrabold text-xs flex items-center justify-center uppercase">
+                        {{ substr($u->name, 0, 2) }}
+                    </div>
+                @endif
             </div>
         </header>
 

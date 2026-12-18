@@ -35,6 +35,7 @@ use HasFactory, Notifiable;
         'password',
         'role',
         'permissions',
+        'avatar_path',
     ];
 
     protected $hidden = [
@@ -58,5 +59,10 @@ use HasFactory, Notifiable;
         }
 
         return in_array($permission,$this->permissions ?? [], true);
+    }
+
+    public function getAvatarUrlAttribute(): ?string
+    {
+        return $this->avatar_path ? asset('storage/' . $this->avatar_path) : null;
     }
 }

@@ -11,10 +11,12 @@ use App\Http\Controllers\Api\ApiStockOpnameController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [ApiAuthController::class, 'login']);
+Route::get('/app-logo', [\App\Http\Controllers\AppDownloadController::class, 'apiLogo']);
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [ApiAuthController::class, 'me']);
     Route::post('/logout', [ApiAuthController::class, 'logout']);
+    Route::post('/me/avatar', [ApiAuthController::class, 'uploadAvatar']);
 
     // Stock Opname
     Route::get('/opnames', [ApiStockOpnameController::class, 'index']);

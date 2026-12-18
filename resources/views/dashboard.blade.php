@@ -30,11 +30,29 @@
 
 <!-- Header Dashboard & Kontrol Tata Letak -->
 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-    <div>
-        <h2 class="text-xl font-bold text-slate-800">Ringkasan Hari Ini</h2>
-        <p class="text-xs text-slate-500">{{ $appSetting->pharmacy_name }} &mdash; Geser judul panel untuk memindahkan, atau tarik sudut kanan bawah untuk mengubah ukuran.</p>
+    <div class="flex items-center gap-3">
+        <div class="relative shrink-0">
+            @if(auth()->user()->avatar_url)
+                <img src="{{ auth()->user()->avatar_url }}" alt="Foto Profil" class="w-14 h-14 rounded-full object-cover border-2 border-emerald-400 shadow">
+            @else
+                <div class="w-14 h-14 rounded-full bg-emerald-500 text-white font-extrabold text-lg flex items-center justify-center uppercase shadow">
+                    {{ substr(auth()->user()->name, 0, 2) }}
+                </div>
+            @endif
+        </div>
+        <div>
+            <h2 class="text-xl font-bold text-slate-800">Ringkasan Hari Ini</h2>
+            <p class="text-xs text-slate-500">{{ $appSetting->pharmacy_name }} &mdash; Geser judul panel untuk memindahkan, atau tarik sudut kanan bawah untuk mengubah ukuran.</p>
+        </div>
     </div>
     <div class="flex items-center gap-2 shrink-0">
+        <form action="{{ route('profile.avatar') }}" method="POST" enctype="multipart/form-data">
+            @csrf
+            <label class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-bold transition shadow-sm cursor-pointer">
+                Ganti Foto Profil
+                <input type="file" name="avatar" accept="image/*" required onchange="this.form.submit()" class="hidden">
+            </label>
+        </form>
         <button type="button" id="btn-lock-layout" onclick="toggleLayoutLock()" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-bold transition shadow-sm">
             Kunci Tata Letak
         </button>

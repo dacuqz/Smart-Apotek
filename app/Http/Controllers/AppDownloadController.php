@@ -60,6 +60,17 @@ class AppDownloadController extends Controller
         ]);
     }
 
+    public function apiLogo()
+    {
+        $logoPath = storage_path('app/public/branding/logo.png');
+        $exists = file_exists($logoPath);
+
+        return response()->json([
+            'success'  => true,
+            'logo_url' => $exists ? asset('storage/branding/logo.png') . '?v=' . filemtime($logoPath) : null,
+        ]);
+    }
+
     public function apiVersion()
     {
         $meta = $this->getVersionMeta();
