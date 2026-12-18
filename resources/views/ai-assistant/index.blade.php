@@ -41,30 +41,9 @@
         <!-- Mascot -->
         <div class="relative w-20 h-20 shrink-0">
             <div class="mira-ring"></div>
-            <svg id="mira-mascot" class="mira-mascot w-20 h-20" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-                <!-- Body -->
-                <circle cx="50" cy="52" r="34" fill="#10b981"/>
-                <circle cx="50" cy="52" r="34" fill="url(#miraGrad)"/>
-                <defs>
-                    <radialGradient id="miraGrad" cx="35%" cy="30%" r="75%">
-                        <stop offset="0%" stop-color="#6ee7b7"/>
-                        <stop offset="100%" stop-color="#059669"/>
-                    </radialGradient>
-                </defs>
-                <!-- Antenna -->
-                <line x1="50" y1="18" x2="50" y2="8" stroke="#065f46" stroke-width="3" stroke-linecap="round"/>
-                <circle cx="50" cy="6" r="4" fill="#fbbf24"/>
-                <!-- Eyes -->
-                <ellipse class="mira-eye" cx="38" cy="48" rx="6" ry="8" fill="#ffffff"/>
-                <ellipse class="mira-eye" cx="62" cy="48" rx="6" ry="8" fill="#ffffff"/>
-                <circle cx="39" cy="49" r="3" fill="#064e3b"/>
-                <circle cx="63" cy="49" r="3" fill="#064e3b"/>
-                <!-- Cheeks -->
-                <circle cx="30" cy="60" r="4" fill="#fca5a5" opacity="0.7"/>
-                <circle cx="70" cy="60" r="4" fill="#fca5a5" opacity="0.7"/>
-                <!-- Mouth -->
-                <path class="mira-mouth" d="M40 64 Q50 74 60 64" stroke="#064e3b" stroke-width="3" fill="none" stroke-linecap="round" style="transform-origin: 50px 68px;"/>
-            </svg>
+            <img id="mira-mascot" class="mira-mascot w-20 h-20 object-contain"
+                 src="{{ asset('images/mira_idle.png') }}"
+                 alt="MIRA mascot">
         </div>
         <div>
             <h2 class="text-2xl font-bold text-slate-800">MIRA</h2>
@@ -95,6 +74,26 @@
     const sendBtn = document.getElementById('chat-send');
     const empty = document.getElementById('chat-empty');
     const mascot = document.getElementById('mira-mascot');
+    const MIRA_IMG = {
+        idle: '{{ asset('images/mira_idle.png') }}',
+        think: '{{ asset('images/mira_think.png') }}',
+        happy: '{{ asset('images/mira_happy.png') }}',
+    };
+    let happyTimer = null;
+    function setMascotState(state) {
+        if (!mascot) return;
+        if (happyTimer) { clearTimeout(happyTimer); happyTimer = null; }
+        mascot.src = MIRA_IMG[state] || MIRA_IMG.idle;
+        mascot.classList.toggle('is-thinking', state === 'think');
+        mascot.classList.toggle('is-talking', state === 'happy');
+        if (state === 'happy') {
+            happyTimer = setTimeout(() => {
+                mascot.src = MIRA_IMG.idle;
+                mascot.classList.remove('is-talking');
+                happyTimer = null;
+            }, 2500);
+        }
+    }
 
     function appendBubble(text, isUser) {
         if (empty) empty.remove();
@@ -121,7 +120,7 @@
         sendBtn.disabled = true;
         sendBtn.textContent = '...';
 
-        if (mascot) mascot.classList.add('is-thinking');
+        setMascotState('think');
 
         const loading = appendBubble('MIRA sedang berpikir...', false);
 
@@ -140,11 +139,7 @@
         } catch (err) {
             loading.textContent = 'Gagal menghubungi MIRA.';
         } finally {
-            if (mascot) {
-                mascot.classList.remove('is-thinking');
-                mascot.classList.add('is-talking');
-                setTimeout(() => mascot.classList.remove('is-talking'), 1500);
-            }
+            setMascotState('happy');
             sendBtn.disabled = false;
             sendBtn.textContent = 'Kirim';
             log.scrollTop = log.scrollHeight;
