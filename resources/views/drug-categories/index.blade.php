@@ -8,13 +8,23 @@
         <p class="text-sm text-slate-500">Kelola daftar kategori obat secara manual. Total: <strong>{{ $categories->count() }}</strong> kategori.</p>
     </div>
 
-    <form method="GET" action="{{ route('drug-categories.index') }}" class="flex gap-2">
-        <input type="text" name="search" value="{{ $search ?? '' }}" placeholder="Cari kategori..." class="rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
-        <button type="submit" class="px-4 py-2 rounded-lg bg-slate-800 text-white text-sm font-semibold">Cari</button>
-        @if($search)
-            <a href="{{ route('drug-categories.index') }}" class="px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-semibold">Reset</a>
+    <div class="flex flex-wrap gap-2">
+        <form method="GET" action="{{ route('drug-categories.index') }}" class="flex gap-2">
+            <input type="text" name="search" value="{{ $search ?? '' }}" placeholder="Cari kategori..." class="rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
+            <button type="submit" class="px-4 py-2 rounded-lg bg-slate-800 text-white text-sm font-semibold">Cari</button>
+            @if($search)
+                <a href="{{ route('drug-categories.index') }}" class="px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-semibold">Reset</a>
+            @endif
+        </form>
+        @if(auth()->user()->hasPermission('drugs_manage'))
+            <form action="{{ route('drug-categories.reset') }}" method="POST" onsubmit="return confirm('Reset SEMUA kategori obat? Tindakan ini akan menghapus seluruh daftar kategori.')">
+                @csrf
+                <button type="submit" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold whitespace-nowrap">
+                    Reset Semua Kategori
+                </button>
+            </form>
         @endif
-    </form>
+    </div>
 </div>
 
 @if(auth()->user()->hasPermission('drugs_manage'))

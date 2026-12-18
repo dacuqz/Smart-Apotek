@@ -48,4 +48,11 @@ class DrugCategoryController extends Controller
 
         return back()->with('success', 'Kategori obat berhasil dihapus.');
     }
+
+    public function reset()
+    {
+        $deleted = DrugCategory::query()->delete();
+
+        return back()->with('success', "Reset berhasil: {$deleted} kategori obat dihapus dari daftar.");
+    }
 }

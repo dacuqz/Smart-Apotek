@@ -8,13 +8,23 @@
         <p class="text-sm text-slate-500">Kelola daftar satuan obat secara manual. Total: <strong>{{ $units->count() }}</strong> satuan.</p>
     </div>
 
-    <form method="GET" action="{{ route('drug-units.index') }}" class="flex gap-2">
-        <input type="text" name="search" value="{{ $search ?? '' }}" placeholder="Cari satuan..." class="rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
-        <button type="submit" class="px-4 py-2 rounded-lg bg-slate-800 text-white text-sm font-semibold">Cari</button>
-        @if($search)
-            <a href="{{ route('drug-units.index') }}" class="px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-semibold">Reset</a>
+    <div class="flex flex-wrap gap-2">
+        <form method="GET" action="{{ route('drug-units.index') }}" class="flex gap-2">
+            <input type="text" name="search" value="{{ $search ?? '' }}" placeholder="Cari satuan..." class="rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
+            <button type="submit" class="px-4 py-2 rounded-lg bg-slate-800 text-white text-sm font-semibold">Cari</button>
+            @if($search)
+                <a href="{{ route('drug-units.index') }}" class="px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-semibold">Reset</a>
+            @endif
+        </form>
+        @if(auth()->user()->hasPermission('drugs_manage'))
+            <form action="{{ route('drug-units.reset') }}" method="POST" onsubmit="return confirm('Reset SEMUA satuan obat? Tindakan ini akan menghapus seluruh daftar satuan.')">
+                @csrf
+                <button type="submit" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold whitespace-nowrap">
+                    Reset Semua Satuan
+                </button>
+            </form>
         @endif
-    </form>
+    </div>
 </div>
 
 @if(auth()->user()->hasPermission('drugs_manage'))

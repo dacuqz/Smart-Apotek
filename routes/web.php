@@ -63,8 +63,10 @@ Route::middleware('auth')->group(function () {
         Route::delete('/drug-tiers/{drugPriceTier}', [DrugController::class, 'destroyTier'])->name('drugs.tiers.destroy');
         Route::post('/drug-categories', [DrugCategoryController::class, 'store'])->name('drug-categories.store');
         Route::delete('/drug-categories/{drugCategory}', [DrugCategoryController::class, 'destroy'])->name('drug-categories.destroy');
+        Route::post('/drug-categories/reset', [DrugCategoryController::class, 'reset'])->name('drug-categories.reset');
         Route::post('/drug-units', [DrugUnitController::class, 'store'])->name('drug-units.store');
         Route::delete('/drug-units/{drugUnit}', [DrugUnitController::class, 'destroy'])->name('drug-units.destroy');
+        Route::post('/drug-units/reset', [DrugUnitController::class, 'reset'])->name('drug-units.reset');
     });
 
     Route::middleware(CheckPermission::class . ':patients')->group(function () {

@@ -48,4 +48,11 @@ class DrugUnitController extends Controller
 
         return back()->with('success', 'Satuan obat berhasil dihapus.');
     }
+
+    public function reset()
+    {
+        $deleted = DrugUnit::query()->delete();
+
+        return back()->with('success', "Reset berhasil: {$deleted} satuan obat dihapus dari daftar.");
+    }
 }
