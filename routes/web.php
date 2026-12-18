@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AiAssistantController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CashFlowController;
 use App\Http\Controllers\DashboardController;
@@ -37,6 +38,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/sales-reports', [SalesReportController::class, 'index'])
         ->middleware(CheckPermission::class . ':reports')
         ->name('reports.index');
+
+    Route::get('/ai-assistant', [AiAssistantController::class, 'index'])->name('ai-assistant.index');
+    Route::post('/ai-assistant/ask', [AiAssistantController::class, 'ask'])->name('ai-assistant.ask');
 
     Route::get('/drugs', [DrugController::class, 'index'])
         ->middleware(CheckPermission::class . ':drugs_view')
