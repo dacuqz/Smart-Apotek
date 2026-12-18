@@ -1,0 +1,8 @@
+{
+    "version_name": "1.0.9",
+    "version_code": 9,
+    "apk_file": "maranatha-pos.apk",
+    "release_notes": "Optimasi performa aplikasi, pagination Master Obat, hemat RAM foto resep, dan fitur cek update otomatis.",
+    "force_update": false,
+    "updated_at": "2026-12-01 02:36"
+}
