@@ -83,9 +83,14 @@
                         <?php endif; ?>
                     </td>
                     <td class="px-4 py-3 text-right">
-                        <a href="{{ route('purchases.show', $po) }}" class="inline-block px-3 py-1.5 rounded-lg text-xs font-bold {{ $po->status === 'ordered' ? 'btn-primary' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}">
-                            {{ $po->status === 'ordered' ? 'Input Faktur & Terima' : 'Detail / Pelunasan' }}
-                        </a>
+                        <div class="flex flex-col items-end gap-1.5">
+                            <a href="{{ route('purchases.show', $po) }}" class="inline-block px-3 py-1.5 rounded-lg text-xs font-bold {{ $po->status === 'ordered' ? 'btn-primary' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}">
+                                {{ $po->status === 'ordered' ? 'Input Faktur & Terima' : 'Detail / Pelunasan' }}
+                            </a>
+                            <a href="{{ route('purchases.print-sp', $po) }}" target="_blank" class="inline-block px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">
+                                Cetak SP
+                            </a>
+                        </div>
                     </td>
                 </tr>
                 <?php endforeach; ?>

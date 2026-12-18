@@ -99,6 +99,20 @@ class PurchaseOrderController extends Controller
         return view('purchases.show', compact('purchase'));
     }
 
+    public function printSp(PurchaseOrder $purchase)
+    {
+        $purchase->load(['supplier', 'items.drug']);
+
+        $romanMonths = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+        $orderDate = $purchase->order_date ? Carbon::parse($purchase->order_date) : now();
+        $romanMonth = $romanMonths[$orderDate->month - 1] ?? $orderDate->format('n');
+
+        // Nomor SP: [kode PO]/AM/[bulan romawi]/[tahun]
+        $spNumber = $purchase->po_number . '/AM/' . $romanMonth . '/' . $orderDate->format('Y');
+
+        return view('purchases.print-sp', compact('purchase', 'spNumber', 'orderDate'));
+    }
+
     public function receive(Request $request, PurchaseOrder$purchase)
     {
         if ($purchase->status === 'received') {

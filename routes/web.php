@@ -74,6 +74,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/purchases/create', [PurchaseOrderController::class, 'create'])->name('purchases.create');
         Route::post('/purchases', [PurchaseOrderController::class, 'store'])->name('purchases.store');
         Route::get('/purchases/{purchase}', [PurchaseOrderController::class, 'show'])->name('purchases.show');
+        Route::get('/purchases/{purchase}/print-sp', [PurchaseOrderController::class, 'printSp'])->name('purchases.print-sp');
         Route::post('/purchases/{purchase}/receive', [PurchaseOrderController::class, 'receive'])->name('purchases.receive');
         Route::post('/purchases/{purchase}/pay', [PurchaseOrderController::class, 'markAsPaid'])->name('purchases.pay');
     });
