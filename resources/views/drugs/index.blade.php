@@ -75,37 +75,26 @@
     <h3 class="text-sm font-bold text-slate-700 mb-3">Tambah Item Obat Baru</h3>
     <form action="{{ route('drugs.store') }}" method="POST" class="space-y-3">
         @csrf
-        <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center gap-3">
-            <label for="new_drug_category" class="text-xs font-bold text-slate-700 whitespace-nowrap">
-                1. Pilih Kategori Obat Terlebih Dahulu *:
-            </label>
-            <select name="category" id="new_drug_category" required onchange="toggleNewDrugDetails()" class="sm:w-72 rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white font-semibold">
-                <option value="">-- Pilih Jenis Kategori Obat --</option>
-                <?php foreach ($categories as $cat): ?>
-                    <option value="{{ $cat->name }}" {{ old('category') === $cat->name ? 'selected' : '' }}>{{ $cat->name }}</option>
-                <?php endforeach; ?>
-            </select>
-            <span id="category-hint" class="text-xs text-amber-700 font-medium">Pilih kategori untuk membuka kolom input obat.</span>
-        </div>
-
-        <div id="new-drug-details" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-8 gap-2.5 pt-1">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
             <select name="stock_channel" required class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white font-semibold">
-                <option value="general">Stok Umum</option>
-                <option value="prb">Khusus PRB</option>
+                <option value="general" {{ old('stock_channel') === 'general' ? 'selected' : '' }}>Stok Umum</option>
+                <option value="prb" {{ old('stock_channel') === 'prb' ? 'selected' : '' }}>Khusus PRB</option>
             </select>
-            <input type="text" name="barcode" value="{{ old('barcode') }}" placeholder="Kode / Barcode" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs">
+            <input type="text" name="barcode" value="{{ old('barcode') }}" placeholder="Kode / Barcode (opsional)" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs">
             <input type="text" name="name" value="{{ old('name') }}" required placeholder="Nama Obat *" class="lg:col-span-2 rounded-lg border border-slate-300 px-2.5 py-2 text-xs">
-            <select name="unit" required class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white">
-                <option value="">-- Satuan * --</option>
-                <?php foreach ($units as $u): ?>
-                    <option value="{{ $u->name }}">{{ $u->name }}</option>
+            <input type="text" name="category" value="{{ old('category') }}" required placeholder="Kategori Obat * (misal: Antibiotik)" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs">
+            <input type="text" name="unit" value="{{ old('unit') }}" required placeholder="Satuan * (misal: Strip, Box, Btl)" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs">
+            <input type="number" name="buy_price" step="any" min="0" value="{{ old('buy_price') }}" placeholder="Harga Beli (inc. PPN)" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs">
+            <input type="number" name="sell_price" step="any" min="0" value="{{ old('sell_price') }}" required placeholder="Harga Eceran *" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs">
+            <input type="number" name="prb_sell_price" step="any" min="0" value="{{ old('prb_sell_price') }}" placeholder="Harga PRB (Opsional)" class="rounded-lg border border-teal-300 px-2.5 py-2 text-xs">
+            <select name="supplier_id" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white">
+                <option value="">-- Distributor (Opsional) --</option>
+                <?php foreach ($suppliers as $sup): ?>
+                    <option value="{{ $sup->id }}" {{ (string) old('supplier_id') === (string) $sup->id ? 'selected' : '' }}>{{ $sup->name }}</option>
                 <?php endforeach; ?>
             </select>
-            <input type="number" name="buy_price" step="any" min="0" placeholder="Harga Beli (PPN)" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs">
-            <input type="number" name="sell_price" step="any" min="0" required placeholder="Harga Eceran *" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs">
-            <input type="number" name="prb_sell_price" step="any" min="0" placeholder="Harga PRB (Opsional)" class="rounded-lg border border-teal-300 px-2.5 py-2 text-xs">
-            <input type="hidden" name="min_buffer_stock" value="10">
-            <button type="submit" class="btn-primary px-4 py-2 rounded-lg text-xs font-bold">+ Simpan</button>
+            <input type="number" name="min_buffer_stock" value="{{ old('min_buffer_stock', 10) }}" min="0" required placeholder="Min. Buffer Stok *" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs">
+            <button type="submit" class="btn-primary px-4 py-2 rounded-lg text-xs font-bold">+ Simpan Obat</button>
         </div>
     </form>
 </div>
@@ -379,21 +368,4 @@
     {{ $drugs->links() }}
 </div>
 
-<script>
-function toggleNewDrugDetails() {
-    const sel = document.getElementById('new_drug_category');
-    const box = document.getElementById('new-drug-details');
-    const hint = document.getElementById('category-hint');
-    if (!sel || !box) return;
-
-    if (sel.value) {
-        box.classList.remove('hidden');
-        if (hint) hint.classList.add('hidden');
-    } else {
-        box.classList.add('hidden');
-        if (hint) hint.classList.remove('hidden');
-    }
-}
-toggleNewDrugDetails();
-</script>
 @endsection
