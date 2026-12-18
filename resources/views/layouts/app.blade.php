@@ -219,6 +219,7 @@ $t = $themes[$activeTheme] ?? $themes['emerald_dark'];
                 <?php endif; ?>
                 <?php if ($u->hasPermission('purchases')): ?>
                     <a href="{{ route('purchases.index') }}" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('purchases.*') ? $t['nav_active'] : $t['nav_idle'] }}">Pemesanan (PO)</a>
+                    <a href="{{ route('suppliers.index') }}" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('suppliers.*') ? $t['nav_active'] : $t['nav_idle'] }}">Distributor</a>
                 <?php endif; ?>
                 <?php if ($u->hasPermission('opnames')): ?>
                     <a href="{{ route('opnames.index') }}" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('opnames.*') ? $t['nav_active'] : $t['nav_idle'] }}">Stock Opname</a>
