@@ -346,25 +346,8 @@ setInterval(function () {
 
     <!-- Floating Mascot Button -->
     <button type="button" id="mira-toggle" title="Tanya MIRA"
-            class="mira-fab w-16 h-16 rounded-full bg-emerald-500 hover:bg-emerald-600 shadow-xl flex items-center justify-center transition">
-        <svg id="mira-fab-svg" class="w-14 h-14" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-                <radialGradient id="miraFabGrad" cx="35%" cy="30%" r="75%">
-                    <stop offset="0%" stop-color="#6ee7b7"/>
-                    <stop offset="100%" stop-color="#059669"/>
-                </radialGradient>
-            </defs>
-            <circle cx="50" cy="52" r="34" fill="url(#miraFabGrad)"/>
-            <line x1="50" y1="18" x2="50" y2="8" stroke="#065f46" stroke-width="3" stroke-linecap="round"/>
-            <circle cx="50" cy="6" r="4" fill="#fbbf24"/>
-            <ellipse class="mira-f-eye" cx="38" cy="48" rx="6" ry="8" fill="#ffffff"/>
-            <ellipse class="mira-f-eye" cx="62" cy="48" rx="6" ry="8" fill="#ffffff"/>
-            <circle cx="39" cy="49" r="3" fill="#064e3b"/>
-            <circle cx="63" cy="49" r="3" fill="#064e3b"/>
-            <circle cx="30" cy="60" r="4" fill="#fca5a5" opacity="0.7"/>
-            <circle cx="70" cy="60" r="4" fill="#fca5a5" opacity="0.7"/>
-            <path class="mira-f-mouth" d="M40 64 Q50 74 60 64" stroke="#064e3b" stroke-width="3" fill="none" stroke-linecap="round" style="transform-origin: 50px 68px;"/>
-        </svg>
+            class="mira-fab w-16 h-16 rounded-full bg-transparent shadow-none flex items-center justify-center transition">
+        <img id="mira-fab-img" src="{{ asset('images/mira_idle.png') }}" alt="MIRA" class="w-16 h-16 object-contain drop-shadow-lg">
     </button>
 </div>
 
@@ -378,7 +361,10 @@ setInterval(function () {
     const log = document.getElementById('mira-log');
     const sendBtn = document.getElementById('mira-send');
     const empty = document.getElementById('mira-empty');
-    const fab = document.getElementById('mira-fab-svg');
+    const fab = document.getElementById('mira-fab-img');
+    const MIRA_IDLE = '{{ asset('images/mira_idle.png') }}';
+    const MIRA_THINK = '{{ asset('images/mira_think.png') }}';
+    const MIRA_HAPPY = '{{ asset('images/mira_happy.png') }}';
     if (!toggle || !panel) return;
 
     toggle.addEventListener('click', function () {
@@ -411,7 +397,10 @@ setInterval(function () {
         input.value = '';
         sendBtn.disabled = true;
         sendBtn.textContent = '...';
-        if (fab) fab.classList.add('is-thinking');
+        if (fab) {
+            fab.classList.add('is-thinking');
+            fab.src = MIRA_THINK;
+        }
 
         const loading = appendBubble('MIRA sedang berpikir...', false);
 
@@ -433,7 +422,11 @@ setInterval(function () {
             if (fab) {
                 fab.classList.remove('is-thinking');
                 fab.classList.add('is-talking');
-                setTimeout(() => fab.classList.remove('is-talking'), 1500);
+                fab.src = MIRA_HAPPY;
+                setTimeout(() => {
+                    fab.classList.remove('is-talking');
+                    fab.src = MIRA_IDLE;
+                }, 3000);
             }
             sendBtn.disabled = false;
             sendBtn.textContent = 'Kirim';
