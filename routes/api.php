@@ -48,6 +48,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/purchases', [ApiPurchaseOrderController::class, 'index']);
     Route::post('/purchases', [ApiPurchaseOrderController::class, 'store']);
     Route::post('/purchases/{purchase}/receive', [ApiPurchaseOrderController::class, 'receive']);
+
+    // Asisten AI
+    Route::post('/ai-assistant/ask', [\App\Http\Controllers\Api\ApiAiAssistantController::class, 'ask']);
 });
 
 // Endpoint Cek Versi APK Maranatha POS
