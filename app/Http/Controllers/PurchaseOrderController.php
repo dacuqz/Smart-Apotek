@@ -26,9 +26,10 @@ class PurchaseOrderController extends Controller
     public function storeSupplier(Request $request)
     {
         $validated =$request->validate([
-            'name'    => 'required|string|max:255',
-            'phone'   => 'nullable|string|max:50',
-            'address' => 'nullable|string|max:500',
+            'name'       => 'required|string|max:255',
+            'phone'      => 'nullable|string|max:50',
+            'sales_name' => 'nullable|string|max:255',
+            'address'    => 'nullable|string|max:500',
         ]);
 
         Supplier::create($validated);

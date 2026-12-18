@@ -14,10 +14,11 @@
 
 <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm mb-6">
     <h3 class="text-sm font-bold text-slate-700 mb-3">Tambah Distributor Baru</h3>
-    <form action="{{ route('suppliers.store') }}" method="POST" class="grid grid-cols-1 md:grid-cols-4 gap-3">
+    <form action="{{ route('suppliers.store') }}" method="POST" class="grid grid-cols-1 md:grid-cols-5 gap-3">
         @csrf
         <input type="text" name="name" required placeholder="Nama PBF / Distributor *" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
-        <input type="text" name="phone" placeholder="No. Telepon / Sales" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+        <input type="text" name="phone" placeholder="No. Telepon" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+        <input type="text" name="sales_name" placeholder="Nama Sales (Referensi)" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
         <input type="text" name="address" placeholder="Alamat Distributor" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
         <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-semibold">
             + Simpan Distributor
