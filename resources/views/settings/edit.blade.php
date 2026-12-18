@@ -8,6 +8,32 @@
         <p class="text-sm text-slate-500">Atur identitas apotek, ukuran kertas printer nota, template tampilan, serta data akun pengguna.</p>
     </div>
 
+    <!-- Upload Logo Apotek (Khusus Admin) -->
+    @if(strtolower(auth()->user()->role ?? '') === 'admin')
+    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+        <h3 class="text-sm font-bold text-slate-800 mb-1">Logo Apotek</h3>
+        <p class="text-xs text-slate-500 mb-4">Logo ini tampil di halaman login, sidebar, dan aplikasi Android. Format PNG/JPG, maks. 2MB.</p>
+        <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+            <div class="w-24 h-24 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-center overflow-hidden shrink-0">
+                @if(\Illuminate\Support\Facades\Storage::disk('public')->exists('branding/logo.png'))
+                    <img src="{{ asset('storage/branding/logo.png') }}?v={{ filemtime(storage_path('app/public/branding/logo.png')) }}"
+                         alt="Logo Apotek" class="w-full h-full object-contain p-1">
+                @else
+                    <span class="text-slate-400 text-xs font-semibold">Belum ada logo</span>
+                @endif
+            </div>
+            <form action="{{ route('settings.logo.upload') }}" method="POST" enctype="multipart/form-data" class="flex-1 space-y-3">
+                @csrf
+                <input type="file" name="logo" accept="image/*" required
+                       class="block w-full text-xs text-slate-700 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100">
+                <button type="submit" class="btn-primary px-5 py-2 rounded-lg text-xs font-bold shadow-sm">
+                    Upload / Ganti Logo
+                </button>
+            </form>
+        </div>
+    </div>
+    @endif
+
     <!-- Profil Apotek, Ukuran Kertas Nota & Pilihan 3 Template Front-End -->
     <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
         <h3 class="text-sm font-bold text-slate-800 mb-4">Profil, Printer Nota &amp; Template Tampilan</h3>
