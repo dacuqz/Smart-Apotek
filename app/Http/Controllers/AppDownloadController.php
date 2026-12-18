@@ -10,12 +10,13 @@ class AppDownloadController extends Controller
     {
         $jsonPath = public_path('downloads/version.json');
         $meta = [
-            'version_name'  => '1.0.0',
-            'version_code'  => 1,
-            'apk_file'      => 'maranatha-pos.apk',
-            'release_notes' => 'Rilis terbaru Maranatha POS.',
-            'force_update'  => false,
-            'updated_at'    => date('Y-m-d'),
+            'version_name'                 => (string) config('app.version', '1.0.0'),
+            'version_code'                 => (int) config('app.version_code', 1),
+            'min_supported_version_code'   => 0,
+            'apk_file'                     => 'maranatha-pos.apk',
+            'release_notes'                => 'Rilis terbaru Maranatha POS.',
+            'force_update'                 => false,
+            'updated_at'                   => date('Y-m-d'),
         ];
 
         if (file_exists($jsonPath)) {
@@ -32,6 +33,7 @@ class AppDownloadController extends Controller
         $meta['file_size_mb'] = $exists ? round(filesize($apkPath) / 1048576, 2) : 0;
         $meta['updated_at']   = $exists ? date('Y-m-d H:i', filemtime($apkPath)) : $meta['updated_at'];
         $meta['download_url'] = url('/downloads/maranatha-pos/file');
+        $meta['apk_url']      = url('/downloads/maranatha-pos/file');
 
         return $meta;
     }
@@ -63,16 +65,18 @@ class AppDownloadController extends Controller
         $meta = $this->getVersionMeta();
 
         return response()->json([
-            'success'       => true,
-            'app_name'      => 'Maranatha POS',
-            'version_name'  => (string) $meta['version_name'],
-            'version_code'  => (int) $meta['version_code'],
-            'force_update'  => (bool) $meta['force_update'],
-            'release_notes' => (string) $meta['release_notes'],
-            'file_size_mb'  => $meta['file_size_mb'],
-            'updated_at'    => $meta['updated_at'],
-            'download_url'  => $meta['download_url'],
-            'file_exists'   => $meta['file_exists'],
+            'success'                    => true,
+            'app_name'                   => 'Maranatha POS',
+            'version_name'               => (string) $meta['version_name'],
+            'version_code'               => (int) $meta['version_code'],
+            'min_supported_version_code' => (int) ($meta['min_supported_version_code'] ?? 0),
+            'force_update'               => (bool) $meta['force_update'],
+            'release_notes'              => (string) $meta['release_notes'],
+            'file_size_mb'               => $meta['file_size_mb'],
+            'updated_at'                 => $meta['updated_at'],
+            'download_url'               => $meta['download_url'],
+            'apk_url'                    => $meta['apk_url'],
+            'file_exists'                => $meta['file_exists'],
         ]);
     }
 }

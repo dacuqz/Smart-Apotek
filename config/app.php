@@ -123,4 +123,18 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Application Version (fallback for Android auto-update)
+    |--------------------------------------------------------------------------
+    |
+    | These values are used as fallback when public/downloads/version.json
+    | is missing. The Android app compares its own versionCode against
+    | the value returned by /api/app/version to decide whether to update.
+    |
+    */
+
+    'version'      => env('APP_VERSION', '1.0.0'),
+    'version_code' => (int) env('APP_VERSION_CODE', 1),
+
 ];

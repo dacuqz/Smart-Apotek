@@ -53,5 +53,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/ai-assistant/ask', [\App\Http\Controllers\Api\ApiAiAssistantController::class, 'ask']);
 });
 
-// Endpoint Cek Versi APK Maranatha POS
+// Endpoint Cek Versi APK Maranatha POS (auto-update Android)
 Route::get('/app-version', [\App\Http\Controllers\AppDownloadController::class, 'apiVersion']);
+Route::get('/app/version', [\App\Http\Controllers\AppDownloadController::class, 'apiVersion']);
