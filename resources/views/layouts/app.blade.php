@@ -207,7 +207,7 @@ $t = $themes[$activeTheme] ?? $themes['emerald_dark'];
                 <?php if ($u->hasPermission('reports')): ?>
                     <a href="{{ route('reports.index') }}" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('reports.*') ? $t['nav_active'] : $t['nav_idle'] }}">Laporan Penjualan</a>
                 <?php endif; ?>
-                <a href="{{ route('ai-assistant.index') }}" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('ai-assistant.*') ? $t['nav_active'] : $t['nav_idle'] }}">Asisten AI</a>
+                <a href="{{ route('ai-assistant.index') }}" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('ai-assistant.*') ? $t['nav_active'] : $t['nav_idle'] }}">MIRA</a>
                 <?php if ($u->hasPermission('drugs_view')): ?>
                     <a href="{{ route('drugs.index') }}" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('drugs.*') ? $t['nav_active'] : $t['nav_idle'] }}">Master Obat &amp; Batch</a>
                     <a href="{{ route('drug-categories.index') }}" class="flex items-center gap-2.5 pl-8 pr-3.5 py-2 rounded-lg text-xs font-medium transition {{ request()->routeIs('drug-categories.*') ? $t['nav_active'] : $t['nav_idle'] }}">&rsaquo; Kategori Obat</a>

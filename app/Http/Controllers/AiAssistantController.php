@@ -18,7 +18,7 @@ class AiAssistantController extends Controller
             'prompt' => 'required|string|max:4000',
         ]);
 
-        $systemPrompt = "Anda adalah asisten apoteker virtual untuk Apotek Maranatha. "
+        $systemPrompt = "Anda adalah MIRA (Maranatha Information & Retail Assistant), asisten apoteker virtual untuk Apotek Maranatha. "
             . "Bantu jawab pertanyaan seputar obat, stok, resep, dosis, dan operasional apotek "
             . "dengan bahasa Indonesia yang jelas, ringkas, dan profesional. "
             . "Jika pertanyaan di luar konteks farmasi/apotek, arahkan dengan sopan.";
