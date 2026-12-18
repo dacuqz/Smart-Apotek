@@ -12,6 +12,7 @@ use App\Http\Controllers\SalesReportController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\StockCardController;
 use App\Http\Controllers\StockOpnameController;
+use App\Http\Controllers\SupplierController;
 use App\Http\Middleware\CheckPermission;
 use Illuminate\Support\Facades\Route;
 
@@ -71,6 +72,9 @@ Route::middleware('auth')->group(function () {
     Route::middleware(CheckPermission::class . ':purchases')->group(function () {
         Route::get('/purchases', [PurchaseOrderController::class, 'index'])->name('purchases.index');
         Route::post('/suppliers', [PurchaseOrderController::class, 'storeSupplier'])->name('suppliers.store');
+        Route::get('/suppliers', [SupplierController::class, 'index'])->name('suppliers.index');
+        Route::put('/suppliers/{supplier}', [SupplierController::class, 'update'])->name('suppliers.update');
+        Route::delete('/suppliers/{supplier}', [SupplierController::class, 'destroy'])->name('suppliers.destroy');
         Route::get('/purchases/create', [PurchaseOrderController::class, 'create'])->name('purchases.create');
         Route::post('/purchases', [PurchaseOrderController::class, 'store'])->name('purchases.store');
         Route::get('/purchases/{purchase}', [PurchaseOrderController::class, 'show'])->name('purchases.show');
