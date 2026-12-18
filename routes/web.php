@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CashFlowController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DrugCategoryController;
 use App\Http\Controllers\DrugController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\PatientController;
@@ -40,6 +41,10 @@ Route::middleware('auth')->group(function () {
         ->middleware(CheckPermission::class . ':drugs_view')
         ->name('drugs.index');
 
+    Route::get('/drug-categories', [DrugCategoryController::class, 'index'])
+        ->middleware(CheckPermission::class . ':drugs_view')
+        ->name('drug-categories.index');
+
     Route::get('/stock-cards', [StockCardController::class, 'index'])
         ->middleware(CheckPermission::class . ':drugs_view')
         ->name('stock-cards.index');
@@ -51,8 +56,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/drugs/{drug}/batches', [DrugController::class, 'storeBatch'])->name('drugs.batches.store');
         Route::post('/drugs/{drug}/tiers', [DrugController::class, 'storeTier'])->name('drugs.tiers.store');
         Route::delete('/drug-tiers/{drugPriceTier}', [DrugController::class, 'destroyTier'])->name('drugs.tiers.destroy');
-        Route::post('/drug-categories', [DrugController::class, 'storeCategory'])->name('drug-categories.store');
-        Route::delete('/drug-categories/{drugCategory}', [DrugController::class, 'destroyCategory'])->name('drug-categories.destroy');
+        Route::post('/drug-categories', [DrugCategoryController::class, 'store'])->name('drug-categories.store');
+        Route::delete('/drug-categories/{drugCategory}', [DrugCategoryController::class, 'destroy'])->name('drug-categories.destroy');
         Route::post('/drug-units', [DrugController::class, 'storeUnit'])->name('drug-units.store');
         Route::delete('/drug-units/{drugUnit}', [DrugController::class, 'destroyUnit'])->name('drug-units.destroy');
     });
