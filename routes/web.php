@@ -87,6 +87,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/suppliers', [SupplierController::class, 'index'])->name('suppliers.index');
         Route::put('/suppliers/{supplier}', [SupplierController::class, 'update'])->name('suppliers.update');
         Route::delete('/suppliers/{supplier}', [SupplierController::class, 'destroy'])->name('suppliers.destroy');
+        Route::post('/suppliers/reset', [SupplierController::class, 'reset'])->name('suppliers.reset');
         Route::get('/purchases/create', [PurchaseOrderController::class, 'create'])->name('purchases.create');
         Route::post('/purchases', [PurchaseOrderController::class, 'store'])->name('purchases.store');
         Route::get('/purchases/{purchase}', [PurchaseOrderController::class, 'show'])->name('purchases.show');

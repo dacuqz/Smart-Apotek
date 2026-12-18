@@ -64,4 +64,17 @@ class SupplierController extends Controller
 
         return back()->with('success', 'Data distributor berhasil dihapus.');
     }
+
+    public function reset()
+    {
+        $usedCount = Supplier::whereHas('purchaseOrders')->count();
+
+        if ($usedCount > 0) {
+            return back()->with('error', "Reset dibatalkan: {$usedCount} distributor masih memiliki data PO. Hapus PO terkait terlebih dahulu.");
+        }
+
+        $deleted = Supplier::query()->delete();
+
+        return back()->with('success', "Reset berhasil: {$deleted} distributor dihapus dari daftar.");
+    }
 }

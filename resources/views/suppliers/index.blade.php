@@ -8,13 +8,21 @@
         <p class="text-sm text-slate-500">Kelola data distributor / PBF: nama, telepon, dan alamat.</p>
     </div>
 
-    <form method="GET" action="{{ route('suppliers.index') }}" class="flex gap-2">
-        <input type="text" name="search" value="{{ $search ?? '' }}" placeholder="Cari nama / telepon / alamat..." class="rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
-        <button type="submit" class="px-4 py-2 rounded-lg bg-slate-800 text-white text-sm font-semibold">Cari</button>
-        @if($search)
-            <a href="{{ route('suppliers.index') }}" class="px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-semibold">Reset</a>
-        @endif
-    </form>
+    <div class="flex flex-wrap gap-2">
+        <form method="GET" action="{{ route('suppliers.index') }}" class="flex gap-2">
+            <input type="text" name="search" value="{{ $search ?? '' }}" placeholder="Cari nama / telepon / alamat..." class="rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
+            <button type="submit" class="px-4 py-2 rounded-lg bg-slate-800 text-white text-sm font-semibold">Cari</button>
+            @if($search)
+                <a href="{{ route('suppliers.index') }}" class="px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-semibold">Reset</a>
+            @endif
+        </form>
+        <form action="{{ route('suppliers.reset') }}" method="POST" onsubmit="return confirm('Reset SEMUA distributor? Tindakan ini akan menghapus seluruh daftar distributor yang tidak memiliki PO.')">
+            @csrf
+            <button type="submit" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold whitespace-nowrap">
+                Reset Semua Distributor
+            </button>
+        </form>
+    </div>
 </div>
 
 <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm mb-6">
