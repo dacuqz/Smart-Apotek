@@ -308,5 +308,140 @@ setInterval(function () {
         + ' • ' + now.toLocaleTimeString('id-ID', { hour12: false });
 }, 1000);
 </script>
+
+@if(!request()->routeIs('ai-assistant.*'))
+<style>
+    @keyframes mira-f-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    @keyframes mira-f-blink { 0%,92%,100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+    @keyframes mira-f-talk { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(0.55); } }
+    @keyframes mira-f-think { 0%,100% { transform: rotate(0deg); } 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
+    .mira-fab { animation: mira-f-float 3s ease-in-out infinite; }
+    .mira-fab .mira-f-eye { animation: mira-f-blink 4s infinite; transform-origin: center; }
+    .mira-fab.is-thinking { animation: mira-f-think 0.6s ease-in-out infinite; }
+    .mira-fab.is-thinking .mira-f-mouth { animation: mira-f-talk 0.5s ease-in-out infinite; }
+    .mira-fab.is-talking .mira-f-mouth { animation: mira-f-talk 0.35s ease-in-out infinite; }
+</style>
+
+<div id="mira-widget" class="no-print fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3">
+    <!-- Chat Panel -->
+    <div id="mira-panel" class="hidden w-[340px] max-w-[90vw] bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden" style="height: 460px;">
+        <div class="bg-emerald-600 text-white px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <span class="font-bold text-sm">MIRA</span>
+                <span class="text-[10px] opacity-80">Maranatha Information &amp; Retail Assistant</span>
+            </div>
+            <button type="button" id="mira-close" class="text-white/80 hover:text-white text-lg leading-none">&times;</button>
+        </div>
+        <div id="mira-log" class="flex-1 overflow-y-auto p-3 space-y-2.5 bg-slate-50">
+            <div class="text-center text-slate-400 text-xs py-6" id="mira-empty">
+                Halo! Saya MIRA. Ada yang bisa dibantu?
+            </div>
+        </div>
+        <form id="mira-form" class="border-t border-slate-200 p-2.5 flex gap-2 bg-white">
+            <input type="text" id="mira-input" required placeholder="Tulis pertanyaan..." autocomplete="off"
+                   class="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm">
+            <button type="submit" id="mira-send" class="btn-primary px-4 py-2 rounded-lg text-sm font-bold">Kirim</button>
+        </form>
+    </div>
+
+    <!-- Floating Mascot Button -->
+    <button type="button" id="mira-toggle" title="Tanya MIRA"
+            class="mira-fab w-16 h-16 rounded-full bg-emerald-500 hover:bg-emerald-600 shadow-xl flex items-center justify-center transition">
+        <svg id="mira-fab-svg" class="w-14 h-14" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <radialGradient id="miraFabGrad" cx="35%" cy="30%" r="75%">
+                    <stop offset="0%" stop-color="#6ee7b7"/>
+                    <stop offset="100%" stop-color="#059669"/>
+                </radialGradient>
+            </defs>
+            <circle cx="50" cy="52" r="34" fill="url(#miraFabGrad)"/>
+            <line x1="50" y1="18" x2="50" y2="8" stroke="#065f46" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="50" cy="6" r="4" fill="#fbbf24"/>
+            <ellipse class="mira-f-eye" cx="38" cy="48" rx="6" ry="8" fill="#ffffff"/>
+            <ellipse class="mira-f-eye" cx="62" cy="48" rx="6" ry="8" fill="#ffffff"/>
+            <circle cx="39" cy="49" r="3" fill="#064e3b"/>
+            <circle cx="63" cy="49" r="3" fill="#064e3b"/>
+            <circle cx="30" cy="60" r="4" fill="#fca5a5" opacity="0.7"/>
+            <circle cx="70" cy="60" r="4" fill="#fca5a5" opacity="0.7"/>
+            <path class="mira-f-mouth" d="M40 64 Q50 74 60 64" stroke="#064e3b" stroke-width="3" fill="none" stroke-linecap="round" style="transform-origin: 50px 68px;"/>
+        </svg>
+    </button>
+</div>
+
+<script>
+(function () {
+    const toggle = document.getElementById('mira-toggle');
+    const panel = document.getElementById('mira-panel');
+    const closeBtn = document.getElementById('mira-close');
+    const form = document.getElementById('mira-form');
+    const input = document.getElementById('mira-input');
+    const log = document.getElementById('mira-log');
+    const sendBtn = document.getElementById('mira-send');
+    const empty = document.getElementById('mira-empty');
+    const fab = document.getElementById('mira-fab-svg');
+    if (!toggle || !panel) return;
+
+    toggle.addEventListener('click', function () {
+        panel.classList.toggle('hidden');
+        if (!panel.classList.contains('hidden')) input.focus();
+    });
+    closeBtn.addEventListener('click', function () { panel.classList.add('hidden'); });
+
+    function appendBubble(text, isUser) {
+        if (empty) empty.remove();
+        const wrap = document.createElement('div');
+        wrap.className = isUser ? 'flex justify-end' : 'flex justify-start';
+        const bubble = document.createElement('div');
+        bubble.className = isUser
+            ? 'max-w-[85%] bg-emerald-600 text-white rounded-2xl rounded-br-sm px-3 py-2 text-xs whitespace-pre-wrap'
+            : 'max-w-[85%] bg-white border border-slate-200 text-slate-800 rounded-2xl rounded-bl-sm px-3 py-2 text-xs whitespace-pre-wrap';
+        bubble.textContent = text;
+        wrap.appendChild(bubble);
+        log.appendChild(wrap);
+        log.scrollTop = log.scrollHeight;
+        return bubble;
+    }
+
+    form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const prompt = input.value.trim();
+        if (!prompt) return;
+
+        appendBubble(prompt, true);
+        input.value = '';
+        sendBtn.disabled = true;
+        sendBtn.textContent = '...';
+        if (fab) fab.classList.add('is-thinking');
+
+        const loading = appendBubble('MIRA sedang berpikir...', false);
+
+        try {
+            const res = await fetch('{{ route('ai-assistant.ask') }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json',
+                },
+                body: JSON.stringify({ prompt }),
+            });
+            const data = await res.json();
+            loading.textContent = data.answer || 'Tidak ada jawaban.';
+        } catch (err) {
+            loading.textContent = 'Gagal menghubungi MIRA.';
+        } finally {
+            if (fab) {
+                fab.classList.remove('is-thinking');
+                fab.classList.add('is-talking');
+                setTimeout(() => fab.classList.remove('is-talking'), 1500);
+            }
+            sendBtn.disabled = false;
+            sendBtn.textContent = 'Kirim';
+            log.scrollTop = log.scrollHeight;
+        }
+    });
+})();
+</script>
+@endif
 </body>
 </html>
