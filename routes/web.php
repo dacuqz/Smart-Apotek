@@ -105,3 +105,20 @@ Route::middleware('auth')->group(function () {
         Route::delete('/users/{user}', [AuthController::class, 'destroyUser'])->name('users.destroy');
     });
 });
+
+// Halaman & File Download APK Maranatha POS
+Route::get('/downloads/maranatha-pos', [\App\Http\Controllers\AppDownloadController::class, 'index'])->name('app.download');
+Route::get('/downloads/maranatha-pos/file', [\App\Http\Controllers\AppDownloadController::class, 'download'])->name('app.download.file');
+
+// Menu Reset Database Obat (Khusus Admin)
+Route::middleware(['auth'])->group(function () {
+    Route::get('/admin/reset-obat', [\App\Http\Controllers\DrugResetController::class, 'index'])->name('drugs.reset.index');
+    Route::post('/admin/reset-obat', [\App\Http\Controllers\DrugResetController::class, 'reset'])->name('drugs.reset.execute');
+});
+
+// Menu Import Database Obat Excel/CSV (Khusus Admin)
+Route::middleware(['auth'])->group(function () {
+    Route::get('/admin/import-obat', [\App\Http\Controllers\DrugImportController::class, 'index'])->name('drugs.import.index');
+    Route::post('/admin/import-obat', [\App\Http\Controllers\DrugImportController::class, 'import'])->name('drugs.import.process');
+    Route::get('/admin/import-obat/template', [\App\Http\Controllers\DrugImportController::class, 'downloadTemplate'])->name('drugs.import.template');
+});

@@ -232,6 +232,13 @@ $t = $themes[$activeTheme] ?? $themes['emerald_dark'];
                 <?php if ($u->hasPermission('settings')): ?>
                     <a href="{{ route('settings.edit') }}" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('settings.*') ? $t['nav_active'] : $t['nav_idle'] }}">Setting &amp; Akun</a>
                 <?php endif; ?>
+                <a href="{{ route('app.download') }}" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('app.download') ? $t['nav_active'] : $t['nav_idle'] }}">Download APK Android</a>
+                <?php if (strtolower($u->role ?? '') === 'admin'): ?>
+                    <a href="{{ route('drugs.import.index') }}" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('drugs.import.*') ? $t['nav_active'] : $t['nav_idle'] }}">Import Database Obat</a>
+                <?php endif; ?>
+                <?php if (strtolower($u->role ?? '') === 'admin'): ?>
+                    <a href="{{ route('drugs.reset.index') }}" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('drugs.reset.*') ? 'bg-red-600 text-white' : 'text-red-200 hover:bg-red-500/20 hover:text-white' }}">Reset Database Obat</a>
+                <?php endif; ?>
             </nav>
         </div>
 

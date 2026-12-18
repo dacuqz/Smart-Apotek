@@ -24,7 +24,16 @@ class ApiPosController extends Controller
         $query = Drug::with([
             'priceTiers',
             'batches' => fn($q) => $q->where('stock_qty', '>', 0)->orderBy('expired_date', 'asc'),
-        ])->where('stock_channel', $channel);
+        ])->when($channel === 'prb', function ($q) {
+            $q->where(function ($sub) {
+                $sub->where('stock_channel', 'prb')
+                    ->orWhere(function ($u) {
+                        $u->where('stock_channel', 'general')
+                          ->whereNotNull('prb_sell_price')
+                          ->where('prb_sell_price', '>', 0);
+                    });
+            });
+        }, fn($q) => $q->where('stock_channel', $channel));
 
         if ($barcode !== '') {
             $exact = (clone $query)->where('barcode', $barcode)->first();
@@ -32,7 +41,7 @@ class ApiPosController extends Controller
                 return response()->json([
                     'success' => true,
                     'exact'   => true,
-                    'data'    => [$this->formatDrug($exact)],
+                    'data'    => [$this->formatDrug($exact, $channel ?? 'general')],
                 ]);
             }
             $search = $barcode;
@@ -54,7 +63,7 @@ class ApiPosController extends Controller
         return response()->json([
             'success' => true,
             'exact'   => false,
-            'data'    => $drugs->map(fn($d) => $this->formatDrug($d))->values(),
+            'data'    => $drugs->map(fn($d) => $this->formatDrug($d, $channel ?? 'general'))->values(),
         ]);
     }
 
@@ -142,7 +151,7 @@ class ApiPosController extends Controller
                 // Validasi ketat jalur stok Umum vs PRB
                 foreach (array_keys($groupedItems) as $drugId) {
                     $drugCheck = Drug::findOrFail($drugId);
-                    if ($drugCheck->stock_channel !== $requiredChannel) {
+                    if (!$drugCheck->canBeSoldToChannel($requiredChannel)) {
                         if ($requiredChannel === 'prb') {
                             throw new \Exception("Pasien PRB hanya boleh menggunakan obat Jalur Khusus PRB (\"{$drugCheck->name}\" adalah stok umum).");
                         }
@@ -173,7 +182,7 @@ class ApiPosController extends Controller
 
                 foreach ($groupedItems as $drugId => $qtyNeeded) {
                     $drug = Drug::with('priceTiers')->findOrFail($drugId);
-                    $unitPrice = $drug->resolveSellPrice($qtyNeeded);
+                    $unitPrice = $drug->resolveSellPrice($qtyNeeded, $requiredChannel);
 
                     $batches = DrugBatch::where('drug_id', $drug->id)
                         ->where('stock_qty', '>', 0)
@@ -270,8 +279,13 @@ class ApiPosController extends Controller
         }
     }
 
-    private function formatDrug(Drug $drug): array
+    private function formatDrug(Drug $drug, string $channel = 'general'): array
     {
+        $isPrb = ($channel === 'prb');
+        $effectivePrice = ($isPrb && $drug->prb_sell_price !== null && (float) $drug->prb_sell_price > 0)
+            ? (float) $drug->prb_sell_price
+            : (float) $drug->sell_price;
+
         return [
             'id'            => $drug->id,
             'barcode'       => $drug->barcode,
@@ -279,9 +293,10 @@ class ApiPosController extends Controller
             'category'      => $drug->category ?: '-',
             'unit'          => $drug->unit,
             'stock_channel' => $drug->stock_channel,
-            'sell_price'    => (float) $drug->sell_price,
+            'sell_price'    => $effectivePrice,
+            'prb_sell_price' => $drug->prb_sell_price !== null ? (float) $drug->prb_sell_price : null,
             'total_stock'   => (int) $drug->batches->sum('stock_qty'),
-            'price_tiers'   => $drug->priceTiers->map(fn($t) => [
+            'price_tiers'   => $isPrb ? [] : $drug->priceTiers->map(fn($t) => [
                 'label'   => $t->label,
                 'min_qty' => (int) $t->min_qty,
                 'price'   => (float) $t->price,

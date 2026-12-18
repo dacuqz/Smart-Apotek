@@ -88,7 +88,7 @@ class PosController extends Controller
                 // Validasi ketat agar stok Umum dan PRB tidak tercampur
                 foreach ($validated['items'] as $row) {
                     $drugCheck = Drug::findOrFail($row['drug_id']);
-                    if ($drugCheck->stock_channel !== $requiredChannel) {
+                    if (!$drugCheck->canBeSoldToChannel($requiredChannel)) {
                         if ($requiredChannel === 'prb') {
                             throw new \Exception("Pasien PRB hanya boleh menggunakan obat Jalur Khusus PRB (\"{$drugCheck->name}\" adalah stok umum).");
                         }
@@ -124,7 +124,7 @@ class PosController extends Controller
                 foreach ($validated['items'] as $row) {
                     $drug = Drug::with('priceTiers')->findOrFail($row['drug_id']);
                     $qtyNeeded = (int) $row['qty'];
-                    $unitPrice = $drug->resolveSellPrice($qtyNeeded);
+                    $unitPrice = $drug->resolveSellPrice($qtyNeeded, $requiredChannel);
 
                     $batches = DrugBatch::where('drug_id', $drug->id)
                         ->where('stock_qty', '>', 0)

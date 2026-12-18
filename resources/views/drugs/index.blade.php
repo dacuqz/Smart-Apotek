@@ -157,6 +157,7 @@
             </select>
             <input type="number" name="buy_price" step="any" min="0" placeholder="Harga Beli (PPN)" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs">
             <input type="number" name="sell_price" step="any" min="0" required placeholder="Harga Eceran *" class="rounded-lg border border-slate-300 px-2.5 py-2 text-xs">
+            <input type="number" name="prb_sell_price" step="any" min="0" placeholder="Harga PRB (Opsional)" class="rounded-lg border border-teal-300 px-2.5 py-2 text-xs">
             <input type="hidden" name="min_buffer_stock" value="10">
             <button type="submit" class="btn-primary px-4 py-2 rounded-lg text-xs font-bold">+ Simpan</button>
         </div>
@@ -199,6 +200,9 @@
                 </div>
                 <p class="text-xs text-slate-500 mt-1">
                     Eceran (1+): <strong class="text-primary text-sm">{{ $appSetting->currency_symbol }} {{ number_format($drug->sell_price, 0, ',', '.') }}</strong> / {{ $drug->unit }}
+                    <?php if (!empty($drug->prb_sell_price) && (float) $drug->prb_sell_price > 0): ?>
+                        &bull; Harga PRB: <strong class="text-teal-700">{{ $appSetting->currency_symbol }} {{ number_format($drug->prb_sell_price, 0, ',', '.') }}</strong>
+                    <?php endif; ?>
                     &bull; Harga Beli (inc. PPN): <strong>{{ $appSetting->currency_symbol }} {{ number_format($latestModal, 0, ',', '.') }}</strong>
                     <?php if ($drug->supplier): ?>
                         &bull; Distributor: <a href="{{ route('drugs.index', ['supplier_id' => $drug->supplier->id]) }}" title="Tampilkan semua obat dari {{ $drug->supplier->name }}" class="font-bold text-primary hover:underline">{{ $drug->supplier->name }}</a>
@@ -342,6 +346,10 @@
             <div>
                 <label class="block text-[11px] font-bold text-emerald-800 mb-1">Harga Eceran Baru *</label>
                 <input type="number" name="sell_price" step="any" min="0" value="{{ (int) $drug->sell_price }}" required class="w-full rounded border border-emerald-400 px-2 py-1.5 text-xs font-bold bg-white">
+            </div>
+            <div>
+                <label class="block text-[11px] font-bold text-teal-800 mb-1">Harga Jual PRB (Opsional)</label>
+                <input type="number" name="prb_sell_price" step="any" min="0" value="{{ $drug->prb_sell_price !== null ? (int) $drug->prb_sell_price : '' }}" placeholder="Kosongkan jika khusus Umum" class="w-full rounded border border-teal-400 px-2 py-1.5 text-xs font-bold bg-white">
             </div>
             <div class="lg:col-span-2">
                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Alasan Perubahan Harga</label>

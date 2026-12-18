@@ -49,3 +49,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/purchases', [ApiPurchaseOrderController::class, 'store']);
     Route::post('/purchases/{purchase}/receive', [ApiPurchaseOrderController::class, 'receive']);
 });
+
+// Endpoint Cek Versi APK Maranatha POS
+Route::get('/app-version', [\App\Http\Controllers\AppDownloadController::class, 'apiVersion']);

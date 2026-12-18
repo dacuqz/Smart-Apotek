@@ -328,6 +328,7 @@ class DrugController extends Controller
             'min_buffer_stock' => 'required|integer|min:0',
             'buy_price'        => 'nullable|numeric|min:0',
             'sell_price'       => 'required|numeric|min:0',
+            'prb_sell_price'   => 'nullable|numeric|min:0',
             'supplier_id'      => 'nullable|exists:suppliers,id',
         ]);
 
@@ -347,6 +348,7 @@ class DrugController extends Controller
             'min_buffer_stock' => (int) $validated['min_buffer_stock'],
             'buy_price'        => (float) ($validated['buy_price'] ?? 0),
             'sell_price'       => (float)$validated['sell_price'],
+            'prb_sell_price'   => (isset($validated['prb_sell_price']) && $validated['prb_sell_price'] !== '') ? (float) $validated['prb_sell_price'] : null,
             'supplier_id'      => $validated['supplier_id'] ?? null,
         ]);
 
@@ -374,6 +376,7 @@ class DrugController extends Controller
             'min_buffer_stock' => 'required|integer|min:0',
             'buy_price'        => 'nullable|numeric|min:0',
             'sell_price'       => 'required|numeric|min:0',
+            'prb_sell_price'   => 'nullable|numeric|min:0',
             'supplier_id'      => 'nullable|exists:suppliers,id',
             'price_reason'     => 'nullable|string|max:255',
         ]);
@@ -397,6 +400,7 @@ class DrugController extends Controller
             'min_buffer_stock' => (int) $validated['min_buffer_stock'],
             'buy_price'        => $newBuy,
             'sell_price'       => $newSell,
+            'prb_sell_price'   => (isset($validated['prb_sell_price']) && $validated['prb_sell_price'] !== '') ? (float) $validated['prb_sell_price'] : null,
             'supplier_id'      => $validated['supplier_id'] ?? null,
         ]);
 

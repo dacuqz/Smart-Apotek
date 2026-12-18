@@ -187,9 +187,10 @@ const generalDrugOptions = `
 
 const prbDrugOptions = `
     <option value="" data-price="0">-- Pilih Obat Khusus PRB (BPJS) --</option>
-    <?php foreach ($drugs->where('stock_channel', 'prb') as $drug): ?>
-        <option value="{{ $drug->id }}" data-price="{{ $drug->sell_price }}" {{ $drug->total_stock <= 0 ? 'disabled' : '' }}>
-            {{ addslashes($drug->name) }} (Stok PRB: {{ $drug->total_stock }} {{ addslashes($drug->unit) }}) - Rp {{ number_format($drug->sell_price, 0, ',', '.') }}
+    <?php foreach ($drugs->filter(fn($d) => $d->stock_channel === 'prb' || ($d->stock_channel === 'general' && $d->prb_sell_price !== null && (float) $d->prb_sell_price > 0)) as $drug): ?>
+        <?php $prbPrice = ($drug->prb_sell_price !== null && (float) $drug->prb_sell_price > 0) ? (float) $drug->prb_sell_price : (float) $drug->sell_price; ?>
+        <option value="{{ $drug->id }}" data-price="{{ $prbPrice }}" {{ $drug->total_stock <= 0 ? 'disabled' : '' }}>
+            {{ addslashes($drug->name) }} ({{ $drug->stock_channel === 'prb' ? 'Stok PRB' : 'Stok Umum/PRB' }}: {{ $drug->total_stock }} {{ addslashes($drug->unit) }}) - Rp {{ number_format($prbPrice, 0, ',', '.') }}
         </option>
     <?php endforeach; ?>
 `;

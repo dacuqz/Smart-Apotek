@@ -52,8 +52,34 @@ class ApiDrugController extends Controller
                         ->orWhere('category', 'like', "%{$search}%");
                 });
             })
-            ->orderBy('name', 'asc')
-            ->get()
+            ->orderBy('name', 'asc');
+
+        $perPage = (int) $request->query('per_page', 0);
+        if ($perPage > 0) {
+            $perPage = max(10, min($perPage, 200));
+            $paginator = $drugs->paginate($perPage);
+            $items = collect($paginator->items())->map(fn($d) => $this->formatDrug($d))->values();
+
+            return response()->json([
+                'success' => true,
+                'summary' => [
+                    'total_all'     => Drug::count(),
+                    'total_general' => Drug::where('stock_channel', 'general')->count(),
+                    'total_prb'     => Drug::where('stock_channel', 'prb')->count(),
+                    'shown'         => $paginator->total(),
+                ],
+                'pagination' => [
+                    'current_page' => $paginator->currentPage(),
+                    'last_page'    => $paginator->lastPage(),
+                    'per_page'     => $paginator->perPage(),
+                    'total'        => $paginator->total(),
+                    'has_more'     => $paginator->hasMorePages(),
+                ],
+                'data' => $items,
+            ]);
+        }
+
+        $drugs = $drugs->get()
             ->map(fn($d) => $this->formatDrug($d))
             ->values();
 
