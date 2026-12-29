@@ -66,6 +66,27 @@ $themes = [
         'btn_hover'      => '#1e40af',
         'accent_hex'     => '#1d4ed8',
     ],
+    'swiss_clinical' => [
+        'body'           => 'text-slate-800',
+        'sidebar'        => 'bg-white text-slate-700 border-r border-slate-200',
+        'sidebar_border' => 'border-slate-200/80',
+        'logo_bg'        => 'bg-[#0891B2] text-white',
+        'brand_title'    => 'text-slate-900',
+        'brand_sub'      => 'text-[#0891B2]',
+        'nav_active'     => 'bg-[#0891B2] text-white font-semibold shadow-xs',
+        'nav_idle'       => 'text-slate-600 hover:bg-cyan-50/80 hover:text-[#0E7490]',
+        'user_box'       => 'bg-slate-50 border-slate-200',
+        'user_name'      => 'text-slate-900',
+        'user_role'      => 'text-[#0891B2]',
+        'logout_btn'     => 'bg-slate-900 hover:bg-slate-800 text-white',
+        'topbar'         => 'bg-white text-slate-900 border-b border-slate-200',
+        'topbar_accent'  => 'text-[#0891B2]',
+        'clock_badge'    => 'bg-cyan-50 text-[#0E7490] border border-cyan-200/80',
+        'avatar_bg'      => 'bg-[#0891B2] text-white',
+        'btn_bg'         => '#0891B2',
+        'btn_hover'      => '#0E7490',
+        'accent_hex'     => '#0891B2',
+    ],
 ];
 
 $t = $themes[$activeTheme] ?? $themes['emerald_dark'];
@@ -76,7 +97,16 @@ $t = $themes[$activeTheme] ?? $themes['emerald_dark'];
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Apotek') - {{ $appSetting->pharmacy_name }}</title>
+    @if(\Illuminate\Support\Facades\Storage::disk('public')->exists('branding/logo.png'))
+        <link rel="icon" type="image/png" href="{{ asset('storage/branding/logo.png') }}?v={{ filemtime(storage_path('app/public/branding/logo.png')) }}">
+        <link rel="apple-touch-icon" href="{{ asset('storage/branding/logo.png') }}?v={{ filemtime(storage_path('app/public/branding/logo.png')) }}">
+    @else
+        <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230891B2'/%3E%3Cpath d='M32 16v32M16 32h32' stroke='%23ffffff' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
+    @endif
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root { --primary-color: {{ $t['accent_hex'] }}; }
         .bg-primary { background-color: var(--primary-color); }
@@ -168,6 +198,183 @@ $t = $themes[$activeTheme] ?? $themes['emerald_dark'];
             border-color: #b6c4e6 !important;
         }
 
+        /* === TEMA 4: SWISS CLINICAL CLEAN (UI/UX Pro Max — Minimalist SaaS Medis) === */
+        body[data-theme="swiss_clinical"] {
+            background-color: #F8FAFC !important;
+            color: #0F172A !important;
+            font-family: 'Work Sans', ui-sans-serif, system-ui, sans-serif;
+            font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+        }
+        body[data-theme="swiss_clinical"] h1,
+        body[data-theme="swiss_clinical"] h2,
+        body[data-theme="swiss_clinical"] h3,
+        body[data-theme="swiss_clinical"] .font-extrabold {
+            font-family: 'Outfit', ui-sans-serif, system-ui, sans-serif;
+            letter-spacing: -0.015em;
+        }
+        body[data-theme="swiss_clinical"] table,
+        body[data-theme="swiss_clinical"] td,
+        body[data-theme="swiss_clinical"] th,
+        body[data-theme="swiss_clinical"] .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        body[data-theme="swiss_clinical"] main .bg-white,
+        body[data-theme="swiss_clinical"] main .grid-stack-item-content {
+            background-color: #FFFFFF !important;
+            border-color: #E2E8F0 !important;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+        body[data-theme="swiss_clinical"] main .bg-slate-50,
+        body[data-theme="swiss_clinical"] main .bg-slate-50\/70,
+        body[data-theme="swiss_clinical"] main .bg-slate-50\/40,
+        body[data-theme="swiss_clinical"] main .bg-slate-100 {
+            background-color: #F1F5F9 !important;
+        }
+        body[data-theme="swiss_clinical"] main .border-slate-100,
+        body[data-theme="swiss_clinical"] main .border-slate-200,
+        body[data-theme="swiss_clinical"] main .border-slate-200\/80,
+        body[data-theme="swiss_clinical"] main .border-slate-300 {
+            border-color: #E2E8F0 !important;
+        }
+        body[data-theme="swiss_clinical"] main input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+        body[data-theme="swiss_clinical"] main select,
+        body[data-theme="swiss_clinical"] main textarea {
+            background-color: #FFFFFF !important;
+            border-color: #CBD5E1 !important;
+            transition: border-color 150ms ease, box-shadow 150ms ease;
+        }
+        body[data-theme="swiss_clinical"] main input:focus,
+        body[data-theme="swiss_clinical"] main select:focus,
+        body[data-theme="swiss_clinical"] main textarea:focus {
+            border-color: #0891B2 !important;
+            box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.16) !important;
+            outline: none !important;
+        }
+        body[data-theme="swiss_clinical"] main tbody tr:hover {
+            background-color: #F0FDFA !important;
+        }
+        body[data-theme="swiss_clinical"] button,
+        body[data-theme="swiss_clinical"] a {
+            cursor: pointer;
+        }
+        body[data-theme="swiss_clinical"] button:focus-visible,
+        body[data-theme="swiss_clinical"] a:focus-visible {
+            outline: 2px solid #0891B2;
+            outline-offset: 2px;
+        }
+        /* === SWISS CLINICAL INTERACTIVE LIGHTING & MOTION === */
+        body[data-theme="swiss_clinical"] main {
+            animation: scFadeIn 220ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @keyframes scFadeIn {
+            from { opacity: 0.55; transform: translateY(4px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        /* Sidebar menu motion & active ambient glow */
+        body[data-theme="swiss_clinical"] aside nav a {
+            position: relative;
+            transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+                        background-color 200ms ease,
+                        color 200ms ease,
+                        box-shadow 200ms ease;
+        }
+        body[data-theme="swiss_clinical"] aside nav a::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 50%;
+            width: 3px;
+            height: 0;
+            border-radius: 9999px;
+            background: #0891B2;
+            transform: translateY(-50%);
+            transition: height 200ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        body[data-theme="swiss_clinical"] aside nav a:hover:not(.shadow-xs) {
+            transform: translateX(3px);
+        }
+        body[data-theme="swiss_clinical"] aside nav a:hover:not(.shadow-xs)::before {
+            height: 55%;
+        }
+        body[data-theme="swiss_clinical"] aside nav a.shadow-xs {
+            background-image: linear-gradient(135deg, #0891B2 0%, #0E7490 100%);
+            box-shadow: 0 6px 16px -6px rgba(8, 145, 178, 0.55);
+        }
+
+        /* Card cursor-tracking ambient lighting & micro-lift (non-clipping) */
+        body[data-theme="swiss_clinical"] main .bg-white.rounded-xl,
+        body[data-theme="swiss_clinical"] main .bg-white.rounded-2xl,
+        body[data-theme="swiss_clinical"] main .grid-stack-item-content {
+            transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+                        border-color 200ms ease,
+                        box-shadow 200ms ease;
+        }
+        body[data-theme="swiss_clinical"] main .bg-white.rounded-xl:hover,
+        body[data-theme="swiss_clinical"] main .bg-white.rounded-2xl:hover,
+        body[data-theme="swiss_clinical"] main .grid-stack-item-content:hover {
+            border-color: rgba(8, 145, 178, 0.42) !important;
+            box-shadow: 0 10px 24px -12px rgba(8, 145, 178, 0.26);
+            background-image: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(8, 145, 178, 0.085), transparent 70%);
+        }
+
+        /* Interactive buttons: shimmer sweep + tactile press + ripple */
+        body[data-theme="swiss_clinical"] .btn-primary,
+        body[data-theme="swiss_clinical"] main button[type="submit"] {
+            position: relative;
+            overflow: hidden;
+            transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+                        box-shadow 200ms ease,
+                        filter 200ms ease,
+                        background-color 200ms ease;
+        }
+        body[data-theme="swiss_clinical"] .btn-primary {
+            background-image: linear-gradient(135deg, #0891B2 0%, #0E7490 100%);
+        }
+        body[data-theme="swiss_clinical"] .btn-primary::after,
+        body[data-theme="swiss_clinical"] main button[type="submit"]::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 80%;
+            height: 100%;
+            background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.30) 50%, transparent 80%);
+            transition: left 480ms cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+        }
+        body[data-theme="swiss_clinical"] .btn-primary:hover,
+        body[data-theme="swiss_clinical"] main button[type="submit"]:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px -6px rgba(8, 145, 178, 0.55);
+            filter: brightness(1.03);
+        }
+        body[data-theme="swiss_clinical"] .btn-primary:hover::after,
+        body[data-theme="swiss_clinical"] main button[type="submit"]:hover::after {
+            left: 140%;
+        }
+        body[data-theme="swiss_clinical"] button:active,
+        body[data-theme="swiss_clinical"] .btn-primary:active {
+            transform: scale(0.97);
+        }
+        .sc-ripple {
+            position: absolute;
+            border-radius: 9999px;
+            transform: scale(0);
+            background: rgba(255, 255, 255, 0.40);
+            animation: scRipple 460ms ease-out forwards;
+            pointer-events: none;
+        }
+        @keyframes scRipple {
+            to { transform: scale(3.2); opacity: 0; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
         /* === MODE CETAK === */
         @media print {
             .no-print { display: none !important; }
@@ -217,6 +424,12 @@ $t = $themes[$activeTheme] ?? $themes['emerald_dark'];
                     <a href="{{ route('drugs.index') }}" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('drugs.*') ? $t['nav_active'] : $t['nav_idle'] }}">Master Obat &amp; Batch</a>
                     <a href="{{ route('drug-categories.index') }}" class="flex items-center gap-2.5 pl-8 pr-3.5 py-2 rounded-lg text-xs font-medium transition {{ request()->routeIs('drug-categories.*') ? $t['nav_active'] : $t['nav_idle'] }}">&rsaquo; Kategori Obat</a>
                     <a href="{{ route('drug-units.index') }}" class="flex items-center gap-2.5 pl-8 pr-3.5 py-2 rounded-lg text-xs font-medium transition {{ request()->routeIs('drug-units.*') ? $t['nav_active'] : $t['nav_idle'] }}">&rsaquo; Satuan Obat</a>
+                    <a href="{{ route('drug-classes.index') }}" class="flex items-center gap-2.5 pl-8 pr-3.5 py-2 rounded-lg text-xs font-medium transition {{ request()->routeIs('drug-classes.*') ? $t['nav_active'] : $t['nav_idle'] }}">&rsaquo; Golongan Obat</a>
+                    <a href="{{ route('dosage-forms.index') }}" class="flex items-center gap-2.5 pl-8 pr-3.5 py-2 rounded-lg text-xs font-medium transition {{ request()->routeIs('dosage-forms.*') ? $t['nav_active'] : $t['nav_idle'] }}">&rsaquo; Sediaan Obat</a>
+                    <a href="{{ route('drug-makers.index') }}" class="flex items-center gap-2.5 pl-8 pr-3.5 py-2 rounded-lg text-xs font-medium transition {{ request()->routeIs('drug-makers.*') ? $t['nav_active'] : $t['nav_idle'] }}">&rsaquo; Daftar Maker</a>
+                    <?php if ($u->hasPermission('purchases')): ?>
+                        <a href="{{ route('suppliers.index') }}" class="flex items-center gap-2.5 pl-8 pr-3.5 py-2 rounded-lg text-xs font-medium transition {{ request()->routeIs('suppliers.*') ? $t['nav_active'] : $t['nav_idle'] }}">&rsaquo; Distributor</a>
+                    <?php endif; ?>
                     <a href="{{ route('stock-cards.index') }}" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('stock-cards.*') ? $t['nav_active'] : $t['nav_idle'] }}">Kartu Stok</a>
                 <?php endif; ?>
                 <?php if ($u->hasPermission('patients')): ?>
@@ -227,7 +440,6 @@ $t = $themes[$activeTheme] ?? $themes['emerald_dark'];
                 <?php endif; ?>
                 <?php if ($u->hasPermission('purchases')): ?>
                     <a href="{{ route('purchases.index') }}" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('purchases.*') ? $t['nav_active'] : $t['nav_idle'] }}">Pemesanan (PO)</a>
-                    <a href="{{ route('suppliers.index') }}" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('suppliers.*') ? $t['nav_active'] : $t['nav_idle'] }}">Distributor</a>
                 <?php endif; ?>
                 <?php if ($u->hasPermission('opnames')): ?>
                     <a href="{{ route('opnames.index') }}" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('opnames.*') ? $t['nav_active'] : $t['nav_idle'] }}">Stock Opname</a>
@@ -246,7 +458,7 @@ $t = $themes[$activeTheme] ?? $themes['emerald_dark'];
                     <a href="{{ route('drugs.import.index') }}" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('drugs.import.*') ? $t['nav_active'] : $t['nav_idle'] }}">Import Database Obat</a>
                 <?php endif; ?>
                 <?php if (strtolower($u->role ?? '') === 'admin'): ?>
-                    <a href="{{ route('drugs.reset.index') }}" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('drugs.reset.*') ? 'bg-red-600 text-white' : 'text-red-200 hover:bg-red-500/20 hover:text-white' }}">Reset Database Obat</a>
+                    <a href="{{ route('drugs.reset.index') }}" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl font-medium transition {{ request()->routeIs('drugs.reset.*') ? 'bg-red-600 text-white' : (in_array($activeTheme, ['swiss_clinical', 'clinical_light']) ? 'text-rose-600 hover:bg-rose-50 hover:text-rose-700' : 'text-red-200 hover:bg-red-500/20 hover:text-white') }}">Reset Database Obat</a>
                 <?php endif; ?>
             </nav>
         </div>
@@ -445,5 +657,35 @@ setInterval(function () {
 })();
 </script>
 @endif
+<script>
+(function () {
+    if (document.body.dataset.theme !== 'swiss_clinical') return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    // Cursor-tracking spotlight on cards (delegated, lightweight)
+    document.addEventListener('pointermove', function (e) {
+        const card = e.target.closest('main .bg-white.rounded-xl, main .bg-white.rounded-2xl, main .grid-stack-item-content');
+        if (!card) return;
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    }, { passive: true });
+
+    // Tactile click ripple on primary & submit buttons
+    document.addEventListener('click', function (e) {
+        const btn = e.target.closest('.btn-primary, main button[type="submit"]');
+        if (!btn || btn.disabled) return;
+        const r = btn.getBoundingClientRect();
+        const span = document.createElement('span');
+        const size = Math.max(r.width, r.height);
+        span.className = 'sc-ripple';
+        span.style.width = span.style.height = size + 'px';
+        span.style.left = (e.clientX - r.left - size / 2) + 'px';
+        span.style.top = (e.clientY - r.top - size / 2) + 'px';
+        btn.appendChild(span);
+        setTimeout(function () { span.remove(); }, 480);
+    });
+})();
+</script>
 </body>
 </html>

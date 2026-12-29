@@ -71,11 +71,11 @@
                 <input type="hidden" name="primary_color" value="{{ $setting->primary_color ?? '#0f766e' }}">
             </div>
 
-            <!-- Pemilih 3 Template Front-End -->
+            <!-- Pemilih 4 Template Front-End -->
             <?php $curTheme = $setting->theme_template ?? 'emerald_dark'; ?>
             <div class="pt-3 border-t border-slate-100">
                 <label class="block text-xs font-bold text-slate-700 mb-3">Pilih Template Front-End Aplikasi *</label>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
 
                     <!-- Template 1: Emerald Modern -->
                     <label class="relative block rounded-xl border-2 p-3 cursor-pointer transition {{ $curTheme === 'emerald_dark' ? 'border-emerald-500 bg-emerald-50/40' : 'border-slate-200 hover:border-slate-300' }}">
@@ -161,8 +161,149 @@
                         <p class="text-[11px] text-slate-500 mt-1">Sidebar biru navy elegan dengan konten terang &amp; aksen emas.</p>
                     </label>
 
+                    <!-- Template 4: Swiss Clinical Clean -->
+                    <label class="relative block rounded-xl border-2 p-3 cursor-pointer transition {{ $curTheme === 'swiss_clinical' ? 'border-[#0891B2] bg-cyan-50/40' : 'border-slate-200 hover:border-slate-300' }}">
+                        <input type="radio" name="theme_template" value="swiss_clinical" {{ $curTheme === 'swiss_clinical' ? 'checked' : '' }} class="sr-only peer">
+                        <div class="h-20 rounded-lg overflow-hidden border border-slate-200 flex mb-2.5 shadow-inner">
+                            <div class="w-1/3 bg-white border-r border-slate-200 p-2 space-y-1.5">
+                                <div class="h-2.5 w-full rounded bg-[#0891B2]"></div>
+                                <div class="h-2 w-4/5 rounded bg-slate-200"></div>
+                                <div class="h-2 w-3/4 rounded bg-slate-200"></div>
+                            </div>
+                            <div class="w-2/3 bg-[#F8FAFC] flex flex-col">
+                                <div class="h-5 bg-white border-b border-slate-200 px-2 flex items-center justify-end gap-1">
+                                    <div class="w-2 h-2 rounded-full bg-[#059669]"></div>
+                                    <div class="w-2.5 h-2.5 rounded-full bg-[#0891B2]"></div>
+                                </div>
+                                <div class="p-2 grid grid-cols-2 gap-1.5 flex-1">
+                                    <div class="rounded bg-white border border-slate-200"></div>
+                                    <div class="rounded bg-white border border-slate-200"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-800">4. Swiss Clinical Clean</span>
+                            <?php if ($curTheme === 'swiss_clinical'): ?>
+                                <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#0891B2] text-white font-bold">Aktif</span>
+                            <?php endif; ?>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-1">Minimalis SaaS medis modern, putih bersih, kontras tinggi &amp; aksen teal.</p>
+                    </label>
+
                 </div>
             </div>
+
+            @if(strtolower(auth()->user()->role ?? '') === 'admin')
+            <?php
+                $curProvider = $setting->ai_provider ?: 'gemini';
+                $savedAiKey  = $setting->ai_api_key ?: ($curProvider === 'gemini' ? $setting->gemini_api_key : null);
+                $hasAiKey    = !empty($savedAiKey);
+                $maskedKey   = $hasAiKey
+                    ? substr($savedAiKey, 0, 6) . '••••••••' . substr($savedAiKey, -4)
+                    : '';
+                $curModel    = $setting->ai_model ?: ($curProvider === 'gemini' ? ($setting->gemini_model ?: 'gemini-2.5-flash') : '');
+                $curBaseUrl  = $setting->ai_base_url ?: '';
+                $providerLabels = [
+                    'gemini'     => 'Google Gemini',
+                    'deepseek'   => 'DeepSeek',
+                    'openai'     => 'OpenAI (ChatGPT)',
+                    'groq'       => 'Groq',
+                    'openrouter' => 'OpenRouter',
+                    'custom'     => 'Custom / Ollama Lokal',
+                ];
+            ?>
+            <div class="pt-4 border-t border-slate-100 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-800">Pengaturan AI Assistant (MIRA — Multi-Provider)</label>
+                        <p class="text-[11px] text-slate-500 mt-0.5">
+                            Pilih provider AI pilihan Anda (Gemini, DeepSeek, OpenAI, Groq, OpenRouter, atau Ollama lokal) dan masukkan API key sendiri.
+                        </p>
+                    </div>
+                    @if($hasAiKey)
+                        <span class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">
+                            Aktif &bull; {{ $providerLabels[$curProvider] ?? strtoupper($curProvider) }} ({{ $maskedKey }})
+                        </span>
+                    @elseif($curProvider === 'custom' && $curBaseUrl)
+                        <span class="text-[11px] px-2.5 py-1 rounded-full bg-cyan-50 text-[#0E7490] border border-cyan-200 font-bold">
+                            Aktif &bull; Custom Lokal
+                        </span>
+                    @else
+                        <span class="text-[11px] px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-bold">Belum Diatur</span>
+                    @endif
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label for="ai_provider" class="block text-xs font-bold text-slate-700 mb-1">Provider AI</label>
+                        <select id="ai_provider" name="ai_provider" onchange="onAiProviderChange(this.value)" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white font-semibold">
+                            @foreach($providerLabels as $pk => $pl)
+                                <option value="{{ $pk }}" {{ $curProvider === $pk ? 'selected' : '' }}>{{ $pl }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label for="ai_model" class="block text-xs font-bold text-slate-700 mb-1">Model AI</label>
+                        <input id="ai_model" type="text" name="ai_model" list="ai-model-suggestions" value="{{ $curModel }}"
+                               placeholder="Misal: gemini-2.5-flash / deepseek-chat / gpt-4o-mini"
+                               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
+                        <datalist id="ai-model-suggestions">
+                            <option value="gemini-2.5-flash">
+                            <option value="gemini-2.5-flash-lite">
+                            <option value="deepseek-chat">
+                            <option value="deepseek-reasoner">
+                            <option value="gpt-4o-mini">
+                            <option value="gpt-4.1-mini">
+                            <option value="llama-3.3-70b-versatile">
+                            <option value="google/gemini-2.5-flash">
+                            <option value="anthropic/claude-3.5-sonnet">
+                            <option value="llama3.1">
+                        </datalist>
+                    </div>
+                    <div>
+                        <label for="ai_api_key" class="block text-xs font-bold text-slate-700 mb-1">API Key</label>
+                        <input id="ai_api_key" type="password" name="ai_api_key" autocomplete="off"
+                               placeholder="{{ $hasAiKey ? 'Kosongkan jika tidak mengubah key' : 'Tempel API key provider...' }}"
+                               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
+                        @if($hasAiKey)
+                            <label class="inline-flex items-center gap-2 text-xs text-rose-600 mt-1.5 cursor-pointer">
+                                <input type="checkbox" name="clear_ai_api_key" value="1" class="rounded border-slate-300">
+                                <span>Hapus API key tersimpan</span>
+                            </label>
+                        @endif
+                    </div>
+                </div>
+
+                <div id="ai-base-url-box" class="{{ $curProvider === 'custom' ? '' : 'hidden' }}">
+                    <label for="ai_base_url" class="block text-xs font-bold text-slate-700 mb-1">Base URL (OpenAI-Compatible / Ollama)</label>
+                    <input id="ai_base_url" type="url" name="ai_base_url" value="{{ $curBaseUrl }}"
+                           placeholder="Contoh: http://192.168.10.121:11434/v1"
+                           class="w-full rounded-lg border border-cyan-300 px-3 py-2 text-sm bg-white">
+                    <p class="text-[11px] text-slate-500 mt-1">Untuk Ollama / LM Studio lokal, API Key boleh dikosongkan.</p>
+                </div>
+
+                <script>
+                function onAiProviderChange(p) {
+                    const defaults = {
+                        gemini: 'gemini-2.5-flash',
+                        deepseek: 'deepseek-chat',
+                        openai: 'gpt-4o-mini',
+                        groq: 'llama-3.3-70b-versatile',
+                        openrouter: 'google/gemini-2.5-flash',
+                        custom: 'llama3.1',
+                    };
+                    const modelEl = document.getElementById('ai_model');
+                    const urlBox = document.getElementById('ai-base-url-box');
+                    if (modelEl && defaults[p]) {
+                        modelEl.value = defaults[p];
+                    }
+                    if (urlBox) {
+                        urlBox.classList.toggle('hidden', p !== 'custom');
+                    }
+                }
+                </script>
+            </div>
+            @endif
 
             <div class="flex justify-end pt-2">
                 <button type="submit" class="btn-primary px-6 py-2.5 rounded-lg text-xs font-bold shadow-sm">

@@ -79,10 +79,11 @@
                             <th class="p-2.5">Nama Obat</th>
                             <th class="p-2.5">Batch *</th>
                             <th class="p-2.5">Tgl ED *</th>
-                            <th class="p-2.5 w-16">Qty *</th>
-                            <th class="p-2.5 w-28">Harga Faktur *</th>
+                            <th class="p-2.5 w-20 bg-slate-200/70">Qty Umum</th>
+                            <th class="p-2.5 w-20 bg-indigo-50 text-indigo-900">Qty PRB</th>
+                            <th class="p-2.5 w-28">Harga / Kemasan *</th>
                             <th class="p-2.5 w-16">Disc %</th>
-                            <th class="p-2.5 text-right">Modal Net+PPN</th>
+                            <th class="p-2.5 text-right">Modal Net+PPN / Satuan</th>
                             <th class="p-2.5 w-28 bg-emerald-50 text-emerald-900">Harga Jual Baru</th>
                         </tr>
                     </thead>
@@ -93,8 +94,15 @@
                             <td class="p-2.5 font-semibold text-slate-800">
                                 {{ $item->drug->name }}
                                 <span class="block text-[10px] font-normal text-slate-500">
-                                    Modal lama: {{ number_format($lastBuy, 0, ',', '.') }}
+                                    Kemasan: <strong>{{ $item->order_unit ?: $item->drug->unit }}</strong>
+                                    &bull; Isi:
+                                    <input type="number" name="items[{{ $idx }}][conversion_factor]" value="{{ max(1, (int) ($item->conversion_factor ?? 1)) }}" min="1" max="10000" oninput="recalcInvoice()" class="w-12 rounded border border-cyan-300 px-1 py-0.5 text-[10px] font-bold text-[#0E7490] bg-white conv-input">
+                                    {{ $item->drug->unit }}
                                 </span>
+                                <span class="block text-[10px] font-normal text-slate-500">
+                                    Modal lama: {{ number_format($lastBuy, 0, ',', '.') }}/{{ $item->drug->unit }}
+                                </span>
+                                <span class="block text-[10px] font-semibold text-[#0891B2] row-base-info" data-unit="{{ $item->drug->unit }}"></span>
                                 <input type="hidden" name="items[{{ $idx }}][id]" value="{{ $item->id }}">
                             </td>
                             <td class="p-2.5">
@@ -103,8 +111,12 @@
                             <td class="p-2.5">
                                 <input type="date" name="items[{{ $idx }}][expired_date]" required class="rounded border border-slate-300 px-2 py-1">
                             </td>
-                            <td class="p-2.5">
-                                <input type="number" name="items[{{ $idx }}][qty_received]" value="{{ $item->qty_ordered }}" min="0" required oninput="recalcInvoice()" class="w-16 rounded border border-slate-300 px-2 py-1 qty-input">
+                            <td class="p-2.5 bg-slate-50/70">
+                                <input type="number" name="items[{{ $idx }}][qty_general]" value="{{ $purchase->stock_channel === 'prb' ? 0 : $item->qty_ordered }}" min="0" required oninput="recalcInvoice()" class="w-16 rounded border border-slate-300 px-2 py-1 qty-gen-input bg-white">
+                            </td>
+                            <td class="p-2.5 bg-indigo-50/40">
+                                <input type="number" name="items[{{ $idx }}][qty_prb]" value="{{ $purchase->stock_channel === 'prb' ? $item->qty_ordered : 0 }}" min="0" required oninput="recalcInvoice()" class="w-16 rounded border border-indigo-300 px-2 py-1 qty-prb-input bg-white font-semibold text-indigo-900">
+                                <input type="hidden" name="items[{{ $idx }}][qty_received]" value="{{ $item->qty_ordered }}" class="qty-input">
                             </td>
                             <td class="p-2.5">
                                 <input type="number" name="items[{{ $idx }}][buy_price]" step="any" min="0" required placeholder="0" oninput="recalcInvoice()" class="w-24 rounded border border-slate-300 px-2 py-1 price-input">
@@ -200,19 +212,32 @@
             document.getElementById('label-ppn').innerText = ppnPct;
 
             document.querySelectorAll('.invoice-row').forEach(row => {
-                const qty = parseFloat(row.querySelector('.qty-input').value) || 0;
+                const qGen = parseFloat(row.querySelector('.qty-gen-input')?.value) || 0;
+                const qPrb = parseFloat(row.querySelector('.qty-prb-input')?.value) || 0;
+                const qty = qGen + qPrb;
+                const hiddenQty = row.querySelector('.qty-input');
+                if (hiddenQty) hiddenQty.value = qty;
                 const price = parseFloat(row.querySelector('.price-input').value) || 0;
                 const discPct = parseFloat(row.querySelector('.disc-input').value) || 0;
 
                 const lineBruto = qty * price;
                 const lineDisc = lineBruto * (discPct / 100);
                 const lineDpp = lineBruto - lineDisc;
-                const unitNetPpn = qty > 0 ? (lineDpp * (1 + (ppnPct / 100))) / qty : 0;
+                const conv = Math.max(1, parseInt(row.querySelector('.conv-input')?.value) || 1);
+                const baseGen = qGen * conv;
+                const basePrb = qPrb * conv;
+                const totalBase = baseGen + basePrb;
+                const unitNetPpn = totalBase > 0 ? (lineDpp * (1 + (ppnPct / 100))) / totalBase : 0;
 
                 bruto += lineBruto;
                 discTotal += lineDisc;
                 dppTotal += lineDpp;
                 row.querySelector('.row-unit-net').innerText = Math.round(unitNetPpn).toLocaleString('id-ID');
+                const infoEl = row.querySelector('.row-base-info');
+                if (infoEl) {
+                    const u = infoEl.getAttribute('data-unit') || 'unit';
+                    infoEl.innerText = `Masuk stok: ${baseGen} ${u} Umum + ${basePrb} ${u} PRB`;
+                }
             });
 
             const ppnAmt = dppTotal * (ppnPct / 100);

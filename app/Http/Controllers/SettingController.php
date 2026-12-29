@@ -29,10 +29,43 @@ class SettingController extends Controller
             'address'            => 'nullable|string|max:500',
             'phone'              => 'nullable|string|max:50',
             'primary_color'      => 'nullable|string|max:20',
-            'theme_template'     => 'required|in:emerald_dark,clinical_light,royal_navy',
-            'receipt_paper_size' => 'required|in:thermal_58,thermal_76,thermal_80,a5',
-            'currency_symbol'    => 'nullable|string|max:10',
+            'theme_template'       => 'required|in:emerald_dark,clinical_light,royal_navy,swiss_clinical',
+            'receipt_paper_size'   => 'required|in:thermal_58,thermal_76,thermal_80,a5',
+            'currency_symbol'      => 'nullable|string|max:10',
+            'ai_provider'          => 'nullable|in:gemini,deepseek,openai,groq,openrouter,custom',
+            'ai_api_key'           => 'nullable|string|max:255',
+            'ai_model'             => 'nullable|string|max:120',
+            'ai_base_url'          => 'nullable|string|max:255',
+            'clear_ai_api_key'     => 'nullable|boolean',
         ]);
+
+        $clearKey = $request->boolean('clear_ai_api_key');
+        $newKey   = trim((string) ($validated['ai_api_key'] ?? ''));
+        unset($validated['clear_ai_api_key'], $validated['ai_api_key']);
+
+        if (strtolower($request->user()->role ?? '') === 'admin') {
+            $provider = $validated['ai_provider'] ?? 'gemini';
+            $validated['ai_provider'] = $provider;
+            $validated['ai_model']    = trim((string) ($validated['ai_model'] ?? '')) ?: null;
+            $validated['ai_base_url'] = trim((string) ($validated['ai_base_url'] ?? '')) ?: null;
+
+            if ($clearKey) {
+                $validated['ai_api_key'] = null;
+                if ($provider === 'gemini') {
+                    $validated['gemini_api_key'] = null;
+                }
+            } elseif ($newKey !== '') {
+                $validated['ai_api_key'] = $newKey;
+                if ($provider === 'gemini') {
+                    $validated['gemini_api_key'] = $newKey;
+                }
+            }
+            if ($provider === 'gemini' && !empty($validated['ai_model'])) {
+                $validated['gemini_model'] = $validated['ai_model'];
+            }
+        } else {
+            unset($validated['ai_provider'], $validated['ai_model'], $validated['ai_base_url']);
+        }
 
         $setting = Setting::firstOrCreate([]);
         $setting->update($validated);

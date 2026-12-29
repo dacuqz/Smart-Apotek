@@ -34,7 +34,7 @@
     <div class="card">
         <span class="badge">Khusus Admin &bull; Excel / CSV</span>
         <h1>Import Database Obat</h1>
-        <p style="margin:0;color:#475569;font-size:14px;">Unggah file <strong>.xlsx</strong> (dari Template Import Maranatha POS) atau <strong>.csv</strong> untuk memasukkan master obat &amp; stok awal secara massal.</p>
+        <p style="margin:0;color:#475569;font-size:14px;">Unggah file <strong>.xlsx</strong> (dari Template Database Obat (.xlsx)) atau <strong>.csv</strong> untuk memasukkan master obat &amp; stok awal secara massal.</p>
 
         <div class="stats">
             <div class="stat"><span>Total Obat</span><strong>{{ number_format($stats['total_all']) }}</strong></div>
@@ -74,7 +74,7 @@
             <div class="upload-box">
                 <label class="field" style="margin-top:0;" for="file">Pilih File Excel (.xlsx) atau CSV (.csv):</label>
                 <input type="file" id="file" name="file" accept=".xlsx,.csv,.txt" required>
-                <div style="font-size:12px;color:#64748b;margin-top:6px;">Maksimal ukuran file 10 MB. Data dibaca dari sheet pertama (<code>Import_Daftar_Obat</code>).</div>
+                <div style="font-size:12px;color:#64748b;margin-top:6px;">Maksimal ukuran file 10 MB. Data dibaca dari sheet pertama (<code>Data Obat</code>).</div>
             </div>
 
             <label class="field">Jika obat sudah ada di database:</label>
@@ -85,13 +85,14 @@
 
             <div class="actions">
                 <button type="submit" class="btn-primary">Mulai Import Database Obat</button>
-                <a href="{{ route('drugs.import.template') }}" class="btn-outline">Download Template CSV</a>
+                <a href="{{ route('drugs.import.template') }}" class="btn-outline">Download Template Excel (.xlsx)</a>
             </div>
         </form>
 
         <div class="cols">
-            <strong>Kolom yang dikenali (Baris 1):</strong><br>
-            <code>stock_channel</code> (<code>general</code> / <code>prb</code>), <code>name</code> (wajib), <code>barcode</code>, <code>category</code>, <code>unit</code>, <code>supplier_name</code>, <code>buy_price</code>, <code>sell_price</code> (wajib), <code>batch_number</code>, <code>expired_date</code> (<code>YYYY-MM-DD</code>), <code>stock_qty</code>.
+            <strong>Format Template Database (Baris 1 — Sheet <code>Data Obat</code>):</strong><br>
+            <code>Nama</code> (wajib), <code>Sediaan</code>, <code>Golongan</code>, <code>Maker</code>, <code>Kategori</code>, <code>Satuan</code>, <code>HargaBeli</code>, <code>HargaJual</code>, <code>SuplierNama</code>, <code>Jalur</code> (<code>Umum</code> / <code>PRB</code>).<br>
+            <span style="color:#0e7490;">Obat dengan nama &amp; dosis sama namun <code>Maker</code> berbeda otomatis disimpan sebagai item terpisah, dan nama <code>Maker</code> otomatis masuk ke <strong>Daftar Maker</strong>.</span>
         </div>
 
         <div class="footer-links">

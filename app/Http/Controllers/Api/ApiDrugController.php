@@ -49,7 +49,10 @@ class ApiDrugController extends Controller
             ->when($search !== '', function ($q) use ($search) {$q->where(function ($sub) use ($search) {
                     $sub->where('name', 'like', "\%{$search}%")
                         ->orWhere('barcode', 'like', "%{$search}%")
-                        ->orWhere('category', 'like', "%{$search}%");
+                        ->orWhere('category', 'like', "%{$search}%")
+                        ->orWhere('maker', 'like', "%{$search}%")
+                        ->orWhere('dosage_form', 'like', "%{$search}%")
+                        ->orWhere('drug_class', 'like', "%{$search}%");
                 });
             })
             ->orderBy('name', 'asc');
@@ -243,6 +246,9 @@ class ApiDrugController extends Controller
             'id'               => $d->id,
             'barcode'          => $d->barcode,
             'name'             => $d->name,
+            'maker'            => $d->maker ?: '',
+            'dosage_form'      => $d->dosage_form ?: '',
+            'drug_class'       => $d->drug_class ?: '',
             'category'         => $d->category ?: '-',
             'unit'             => $d->unit,
             'stock_channel'    => $d->stock_channel,
@@ -252,6 +258,8 @@ class ApiDrugController extends Controller
             'supplier_id'      => $d->supplier_id,
             'supplier_name'    => $d->supplier->name ?? '',
             'total_stock'      => (int) $d->batches->sum('stock_qty'),
+            'general_stock'    => (int) $d->batches->where('stock_channel', 'general')->sum('stock_qty'),
+            'prb_stock'        => (int) $d->batches->where('stock_channel', 'prb')->sum('stock_qty'),
             'price_tiers'      => $d->priceTiers->map(fn($t) => [
                 'id'      => $t->id,
                 'label'   => $t->label,
@@ -259,8 +267,9 @@ class ApiDrugController extends Controller
                 'price'   => (float) $t->price,
             ])->values()->all(),
             'batches' => $d->batches->map(fn($b) => [
-                'id'           => $b->id,
-                'batch_number' => $b->batch_number,
+                'id'            => $b->id,
+                'stock_channel' => $b->stock_channel ?: 'general',
+                'batch_number'  => $b->batch_number,
                 'expired_date' => $b->expired_date ? $b->expired_date->format('d/m/Y') : '-',
                 'stock_qty'    => (int) $b->stock_qty,
                 'buy_price'    => (float) $b->buy_price,

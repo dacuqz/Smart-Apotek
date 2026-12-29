@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Drug;
 use App\Models\DrugUnit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class DrugUnitController extends Controller
 {
@@ -36,6 +37,26 @@ class DrugUnitController extends Controller
         DrugUnit::create(['name' => $name]);
 
         return back()->with('success', "Satuan obat \"{$name}\" berhasil ditambahkan.");
+    }
+
+
+    public function update(Request $request, DrugUnit $drugUnit)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:50|unique:drug_units,name,' . $drugUnit->id,
+        ]);
+
+        $oldName = $drugUnit->name;
+        $newName = trim(preg_replace('/\s+/', ' ', $validated['name']));
+
+        DB::transaction(function () use ($drugUnit, $oldName, $newName) {
+            $drugUnit->update(['name' => $newName]);
+            if ($oldName !== $newName) {
+                Drug::where('unit', $oldName)->update(['unit' => $newName]);
+            }
+        });
+
+        return back()->with('success', "Satuan obat \"{$oldName}\" berhasil diubah menjadi \"{$newName}\".");
     }
 
     public function destroy(DrugUnit $drugUnit)

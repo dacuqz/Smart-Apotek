@@ -34,7 +34,12 @@ class Drug extends Model
             return true;
         }
 
-        // Obat stok Umum boleh dijual ke pasien PRB jika Harga PRB sudah diisi
+        // Jika obat memiliki alokasi stok batch di jalur tersebut, izinkan penjualan di jalur itu
+        $batches = $this->relationLoaded('batches') ? $this->batches : $this->batches()->get();
+        if ($batches->where('stock_channel', $channel)->sum('stock_qty') > 0) {
+            return true;
+        }
+
         if ($channel === 'prb' && $this->stock_channel === 'general') {
             return $this->prb_sell_price !== null && (float) $this->prb_sell_price > 0;
         }
@@ -58,6 +63,21 @@ class Drug extends Model
             ->first();
 
         return $matched ? (float) $matched->price : (float) $this->sell_price;
+    }
+
+    public function channelTransfers()
+    {
+        return $this->hasMany(StockChannelTransfer::class)->latest('transferred_at');
+    }
+
+    public function getGeneralStockAttribute(): int
+    {
+        return (int) $this->batches->where('stock_channel', 'general')->sum('stock_qty');
+    }
+
+    public function getPrbStockAttribute(): int
+    {
+        return (int) $this->batches->where('stock_channel', 'prb')->sum('stock_qty');
     }
 
     public function getTotalStockAttribute(): int

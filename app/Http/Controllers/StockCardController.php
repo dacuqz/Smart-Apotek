@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Drug;
 use App\Models\DrugCategory;
+use App\Models\StockChannelTransfer;
 use App\Models\Supplier;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -42,7 +43,12 @@ class StockCardController extends Controller
 
         $drugsQuery = Drug::with('supplier')
             ->when($drugId, fn($q) => $q->where('id', $drugId))
-            ->when($channel, fn($q) => $q->where('stock_channel', $channel))
+            ->when($channel, function ($q) use ($channel) {
+                $q->where(function ($sub) use ($channel) {
+                    $sub->where('stock_channel', $channel)
+                        ->orWhereHas('batches', fn($b) => $b->where('stock_channel', $channel));
+                });
+            })
             ->when($categoryFilter, fn($q) => $q->where('category', $categoryFilter))
             ->when($supplierFilter, function ($q) use ($supplierFilter) {
                 if ($supplierFilter === 'none') {
@@ -92,6 +98,7 @@ class StockCardController extends Controller
 
         $currentStocks = empty($drugIds) ? [] : DB::table('drug_batches')
             ->whereIn('drug_id', $drugIds)
+            ->when($channel, fn($q) => $q->where('stock_channel', $channel))
             ->select('drug_id', DB::raw('SUM(stock_qty) as total'))
             ->groupBy('drug_id')
             ->pluck('total', 'drug_id')
@@ -99,7 +106,9 @@ class StockCardController extends Controller
 
         $salesRows = empty($drugIds) ? collect() : DB::table('sale_items')
             ->join('sales', 'sale_items.sale_id', '=', 'sales.id')
+            ->leftJoin('drug_batches', 'sale_items.drug_batch_id', '=', 'drug_batches.id')
             ->whereIn('sale_items.drug_id', $drugIds)
+            ->when($channel, fn($q) => $q->where('drug_batches.stock_channel', $channel))
             ->where('sales.sale_date', '>=', $startDate)
             ->select('sale_items.drug_id', 'sale_items.qty', 'sales.sale_date')
             ->get();
@@ -128,6 +137,33 @@ class StockCardController extends Controller
                     DB::raw("purchase_orders.{$dateCol} as move_date")
                 )->get();
             }
+        }
+
+        $transfers = Schema::hasTable('stock_channel_transfers')
+            ? StockChannelTransfer::with(['drug', 'user'])
+                ->when($drugId, fn($q) => $q->where('drug_id', $drugId))
+                ->when($channel, fn($q) => $q->where(fn($sq) => $sq->where('from_channel', $channel)->orWhere('to_channel', $channel)))
+                ->whereBetween('transferred_at', [$startDate, $endDate])
+                ->latest('transferred_at')
+                ->limit(50)
+                ->get()
+            : collect();
+
+        if (!empty($drugIds) && $channel && Schema::hasTable('stock_channel_transfers')) {
+            $tfOut = DB::table('stock_channel_transfers')
+                ->whereIn('drug_id', $drugIds)
+                ->where('from_channel', $channel)
+                ->where('transferred_at', '>=', $startDate)
+                ->select('drug_id', 'qty', DB::raw('transferred_at as sale_date'))
+                ->get();
+            $tfIn = DB::table('stock_channel_transfers')
+                ->whereIn('drug_id', $drugIds)
+                ->where('to_channel', $channel)
+                ->where('transferred_at', '>=', $startDate)
+                ->select('drug_id', 'qty', DB::raw('transferred_at as move_date'))
+                ->get();
+            $salesRows = $salesRows->concat($tfOut);
+            $inRows = $inRows->concat($tfIn);
         }
 
         $salesByDrug = $salesRows->groupBy('drug_id');
@@ -210,7 +246,7 @@ class StockCardController extends Controller
         return view('stock-cards.index', compact(
             'drugs', 'cards', 'from', 'to', 'emptyRows', 'perPage', 'layout',
             'categories', 'suppliers', 'categoryFilter', 'supplierFilter',
-            'channel', 'search', 'onlyActive', 'drugId'
+            'channel', 'search', 'onlyActive', 'drugId', 'transfers'
         ));
     }
 }

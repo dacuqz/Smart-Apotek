@@ -185,13 +185,22 @@ class ApiPosController extends Controller
                     $unitPrice = $drug->resolveSellPrice($qtyNeeded, $requiredChannel);
 
                     $batches = DrugBatch::where('drug_id', $drug->id)
+                        ->where('stock_channel', $requiredChannel)
                         ->where('stock_qty', '>', 0)
                         ->orderBy('expired_date', 'asc')
                         ->lockForUpdate()
                         ->get();
 
-                    if ($batches->sum('stock_qty') < $qtyNeeded) {
-                        throw new \Exception("Stok {$drug->name} tidak mencukupi (tersedia: {$batches->sum('stock_qty')}).");
+                    $availChannel = (int) $batches->sum('stock_qty');
+                    if ($availChannel < $qtyNeeded) {
+                        $otherChannel = $requiredChannel === 'prb' ? 'general' : 'prb';
+                        $otherAvail = (int) DrugBatch::where('drug_id', $drug->id)
+                            ->where('stock_channel', $otherChannel)
+                            ->sum('stock_qty');
+                        $chLbl = $requiredChannel === 'prb' ? 'PRB' : 'Umum';
+                        $otherLbl = $otherChannel === 'prb' ? 'PRB' : 'Umum';
+                        $hint = $otherAvail > 0 ? " (Tersedia {$otherAvail} di jalur {$otherLbl}, gunakan Transfer Stok Antar Jalur)." : '';
+                        throw new \Exception("Stok jalur {$chLbl} untuk {$drug->name} tidak mencukupi (tersedia: {$availChannel}).{$hint}");
                     }
 
                     $remaining = $qtyNeeded;

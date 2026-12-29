@@ -363,4 +363,48 @@
         {{ $drugs->links() }}
     </div>
 <?php endif; ?>
+
+    @if(isset($transfers) && $transfers->isNotEmpty())
+    <div class="mt-8 bg-white rounded-xl border border-indigo-200 shadow-sm overflow-hidden">
+        <div class="px-4 py-3 bg-indigo-50/70 border-b border-indigo-200 flex items-center justify-between">
+            <div>
+                <h3 class="text-sm font-bold text-indigo-950">Riwayat Transfer Stok Antar Jalur (Audit Trail)</h3>
+                <p class="text-xs text-indigo-700">Catatan mutasi keluar &amp; masuk antara jalur Umum dan PRB pada periode ini.</p>
+            </div>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800">{{ $transfers->count() }} mutasi</span>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+                <thead class="bg-slate-50 text-slate-600 border-b">
+                    <tr>
+                        <th class="px-3 py-2">Waktu</th>
+                        <th class="px-3 py-2">Nama Obat</th>
+                        <th class="px-3 py-2">Batch / ED</th>
+                        <th class="px-3 py-2">Mutasi Jalur</th>
+                        <th class="px-3 py-2 text-right">Qty</th>
+                        <th class="px-3 py-2">Alasan</th>
+                        <th class="px-3 py-2">Petugas</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y">
+                    @foreach($transfers as $tf)
+                    <tr>
+                        <td class="px-3 py-2 whitespace-nowrap">{{ $tf->transferred_at->format('d/m/Y H:i') }}</td>
+                        <td class="px-3 py-2 font-semibold text-slate-800">{{ $tf->drug->name ?? '-' }}</td>
+                        <td class="px-3 py-2 font-mono">{{ $tf->batch_number }} <span class="text-slate-400">({{ $tf->expired_date->format('d/m/Y') }})</span></td>
+                        <td class="px-3 py-2 whitespace-nowrap">
+                            <span class="px-1.5 py-0.5 rounded font-bold {{ $tf->from_channel === 'prb' ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-200 text-slate-700' }}">{{ strtoupper($tf->from_channel === 'prb' ? 'PRB' : 'UMUM') }}</span>
+                            &rarr;
+                            <span class="px-1.5 py-0.5 rounded font-bold {{ $tf->to_channel === 'prb' ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-200 text-slate-700' }}">{{ strtoupper($tf->to_channel === 'prb' ? 'PRB' : 'UMUM') }}</span>
+                        </td>
+                        <td class="px-3 py-2 text-right font-bold text-indigo-900">{{ number_format($tf->qty, 0, ',', '.') }}</td>
+                        <td class="px-3 py-2 text-slate-600">{{ $tf->reason }}</td>
+                        <td class="px-3 py-2 text-slate-500">{{ $tf->user->name ?? 'Sistem' }}</td>
+                    </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </div>
+    @endif
 @endsection

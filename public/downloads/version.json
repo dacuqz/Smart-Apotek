@@ -1,17 +1,9 @@
 {
-    "version_name": "1.0.9",
-    "version_code": 9,
-    "apk_file": "maranatha-pos.apk",
-    "release_notes": "Optimasi performa aplikasi, pagination Master Obat, hemat RAM foto resep, dan fitur cek update otomatis.",
-    "force_update": false,
-    "updated_at": "2026-12-01 02:36"
-}
-{
-    "version_name": "1.0.0",
-    "version_code": 1,
+    "version_name": "1.0.17",
+    "version_code": 17,
     "min_supported_version_code": 0,
     "apk_file": "maranatha-pos.apk",
-    "release_notes": "Rilis terbaru Maranatha POS.",
+    "release_notes": "Tema Swiss Clinical Clean, tampilan Maker/Sediaan/Golongan, dan stok terpisah jalur Umum & PRB.",
     "force_update": false,
-    "updated_at": "2026-12-18"
+    "updated_at": "2026-12-28"
 }

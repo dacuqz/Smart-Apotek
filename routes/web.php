@@ -5,6 +5,9 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CashFlowController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DrugCategoryController;
+use App\Http\Controllers\DrugClassController;
+use App\Http\Controllers\DosageFormController;
+use App\Http\Controllers\DrugMakerController;
 use App\Http\Controllers\DrugController;
 use App\Http\Controllers\DrugUnitController;
 use App\Http\Controllers\ExpenseController;
@@ -55,6 +58,18 @@ Route::middleware('auth')->group(function () {
         ->middleware(CheckPermission::class . ':drugs_view')
         ->name('drug-units.index');
 
+    Route::get('/drug-classes', [DrugClassController::class, 'index'])
+        ->middleware(CheckPermission::class . ':drugs_view')
+        ->name('drug-classes.index');
+
+    Route::get('/dosage-forms', [DosageFormController::class, 'index'])
+        ->middleware(CheckPermission::class . ':drugs_view')
+        ->name('dosage-forms.index');
+
+    Route::get('/drug-makers', [DrugMakerController::class, 'index'])
+        ->middleware(CheckPermission::class . ':drugs_view')
+        ->name('drug-makers.index');
+
     Route::get('/stock-cards', [StockCardController::class, 'index'])
         ->middleware(CheckPermission::class . ':drugs_view')
         ->name('stock-cards.index');
@@ -64,14 +79,29 @@ Route::middleware('auth')->group(function () {
         Route::post('/drugs/import', [DrugController::class, 'import'])->name('drugs.import');
         Route::put('/drugs/{drug}', [DrugController::class, 'update'])->name('drugs.update');
         Route::post('/drugs/{drug}/batches', [DrugController::class, 'storeBatch'])->name('drugs.batches.store');
+        Route::post('/drugs/{drug}/transfer-channel', [DrugController::class, 'transferChannel'])->name('drugs.transfer-channel');
         Route::post('/drugs/{drug}/tiers', [DrugController::class, 'storeTier'])->name('drugs.tiers.store');
         Route::delete('/drug-tiers/{drugPriceTier}', [DrugController::class, 'destroyTier'])->name('drugs.tiers.destroy');
         Route::post('/drug-categories', [DrugCategoryController::class, 'store'])->name('drug-categories.store');
+        Route::put('/drug-categories/{drugCategory}', [DrugCategoryController::class, 'update'])->name('drug-categories.update');
         Route::delete('/drug-categories/{drugCategory}', [DrugCategoryController::class, 'destroy'])->name('drug-categories.destroy');
         Route::post('/drug-categories/reset', [DrugCategoryController::class, 'reset'])->name('drug-categories.reset');
         Route::post('/drug-units', [DrugUnitController::class, 'store'])->name('drug-units.store');
+        Route::put('/drug-units/{drugUnit}', [DrugUnitController::class, 'update'])->name('drug-units.update');
         Route::delete('/drug-units/{drugUnit}', [DrugUnitController::class, 'destroy'])->name('drug-units.destroy');
         Route::post('/drug-units/reset', [DrugUnitController::class, 'reset'])->name('drug-units.reset');
+        Route::post('/drug-makers', [DrugMakerController::class, 'store'])->name('drug-makers.store');
+        Route::put('/drug-makers/{drugMaker}', [DrugMakerController::class, 'update'])->name('drug-makers.update');
+        Route::delete('/drug-makers/{drugMaker}', [DrugMakerController::class, 'destroy'])->name('drug-makers.destroy');
+        Route::post('/drug-classes', [DrugClassController::class, 'store'])->name('drug-classes.store');
+        Route::put('/drug-classes/{drugClass}', [DrugClassController::class, 'update'])->name('drug-classes.update');
+        Route::delete('/drug-classes/{drugClass}', [DrugClassController::class, 'destroy'])->name('drug-classes.destroy');
+        Route::post('/drug-classes/reset', [DrugClassController::class, 'reset'])->name('drug-classes.reset');
+        Route::post('/dosage-forms', [DosageFormController::class, 'store'])->name('dosage-forms.store');
+        Route::put('/dosage-forms/{dosageForm}', [DosageFormController::class, 'update'])->name('dosage-forms.update');
+        Route::delete('/dosage-forms/{dosageForm}', [DosageFormController::class, 'destroy'])->name('dosage-forms.destroy');
+        Route::post('/dosage-forms/reset', [DosageFormController::class, 'reset'])->name('dosage-forms.reset');
+        Route::post('/drug-makers/reset', [DrugMakerController::class, 'reset'])->name('drug-makers.reset');
     });
 
     Route::middleware(CheckPermission::class . ':patients')->group(function () {

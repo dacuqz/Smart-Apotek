@@ -219,7 +219,7 @@
                             <td class="no">{{ $idx + 1 }}</td>
                             <td>{{ $item->drug->name ?? '-' }}</td>
                             <td class="qty">{{ $item->qty_ordered }}</td>
-                            <td class="satuan">{{ $item->drug->unit ?? '-' }}</td>
+                            <td class="satuan">{{ $item->order_unit ?: ($item->drug->unit ?? '-') }}@if(($item->conversion_factor ?? 1) > 1) (isi {{ $item->conversion_factor }} {{ $item->drug->unit ?? '' }})@endif</td>
                         </tr>
                     @empty
                         <tr>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\CashFlow;
 use App\Models\Drug;
+use App\Models\DrugUnit;
 use App\Models\DrugBatch;
 use App\Models\DrugPriceHistory;
 use App\Models\PurchaseOrder;
@@ -39,34 +40,32 @@ class PurchaseOrderController extends Controller
     public function create()
     {
         $suppliers = Supplier::orderBy('name')->get();
-        $generalDrugs = Drug::where('stock_channel', 'general')->orderBy('name')->get();$prbDrugs = Drug::where('stock_channel', 'prb')->orderBy('name')->get();
-        return view('purchases.create', compact('suppliers', 'generalDrugs', 'prbDrugs'));
+        $allDrugs = Drug::orderBy('name')->get();
+        $units = DrugUnit::orderBy('name')->get();
+        $generalDrugs = $allDrugs->where('stock_channel', 'general')->values();
+        $prbDrugs = $allDrugs->where('stock_channel', 'prb')->values();
+        return view('purchases.create', compact('suppliers', 'allDrugs', 'units', 'generalDrugs', 'prbDrugs'));
     }
 
     public function store(Request $request)
     {
-        $validated =$request->validate([
-            'supplier_id'         => 'required|exists:suppliers,id',
-            'stock_channel'       => 'required|in:general,prb',
-            'order_date'          => 'required|date',
-            'notes'               => 'nullable|string|max:500',
-            'items'               => 'required|array|min:1',
-            'items.*.drug_id'     => 'required|exists:drugs,id',
-            'items.*.qty_ordered' => 'required|integer|min:1',
+        $validated = $request->validate([
+            'supplier_id'               => 'required|exists:suppliers,id',
+            'stock_channel'             => 'required|in:general,prb',
+            'order_date'                => 'required|date',
+            'notes'                     => 'nullable|string|max:500',
+            'items'                     => 'required|array|min:1',
+            'items.*.drug_id'           => 'required|exists:drugs,id',
+            'items.*.order_unit'        => 'nullable|string|max:40',
+            'items.*.conversion_factor' => 'nullable|integer|min:1|max:10000',
+            'items.*.qty_ordered'       => 'required|integer|min:1',
         ]);
 
-        $channel =$validated['stock_channel'];
+        $channel = $validated['stock_channel'];
 
-        foreach ($validated['items'] as$row) {
-            $drug = Drug::findOrFail($row['drug_id']);
-            if ($drug->stock_channel !==$channel) {
-                return back()->withInput()->with('error', "Obat \"{$drug->name}\" tidak sesuai dengan jalur pemesanan yang dipilih (Umum dan PRB tidak boleh dicampur).");
-            }
-        }
-
-        $po = DB::transaction(function () use ($validated,$channel) {
-            $prefix =$channel === 'prb' ? 'PO-PRB-' : 'PO-';
-            $poNumber =$prefix . date('Ymd') . '-' . strtoupper(Str::random(4));
+        $po = DB::transaction(function () use ($validated, $channel) {
+            $prefix = $channel === 'prb' ? 'PO-PRB-' : 'PO-';
+            $poNumber = $prefix . date('Ymd') . '-' . strtoupper(Str::random(4));
 
             $order = PurchaseOrder::create([
                 'po_number'     => $poNumber,
@@ -78,10 +77,22 @@ class PurchaseOrderController extends Controller
                 'notes'         => $validated['notes'] ?? null,
             ]);
 
-            foreach ($validated['items'] as$row) {
+            foreach ($validated['items'] as $row) {
+                $drug = Drug::findOrFail($row['drug_id']);
+                $rawUnit = trim((string) ($row['order_unit'] ?? ''));
+                if ($rawUnit === '' || $rawUnit === '__MASTER__') {
+                    $orderUnit = $drug->unit ?: 'Strip';
+                    $factor = 1;
+                } else {
+                    $orderUnit = $rawUnit;
+                    $factor = max(1, (int) ($row['conversion_factor'] ?? 1));
+                }
+
                 PurchaseOrderItem::create([
                     'purchase_order_id' => $order->id,
-                    'drug_id'           => $row['drug_id'],
+                    'drug_id'           => $drug->id,
+                    'order_unit'        => $orderUnit,
+                    'conversion_factor' => $factor,
                     'qty_ordered'       => (int) $row['qty_ordered'],
                     'buy_price'         => 0,
                 ]);
@@ -91,7 +102,7 @@ class PurchaseOrderController extends Controller
         });
 
         return redirect()->route('purchases.show', $po)
-            ->with('success', 'Surat Pesanan (PO) berhasil dibuat sesuai jalur stok.');
+            ->with('success', 'Surat Pesanan (PO) berhasil dibuat dengan satuan beli distributor.');
     }
 
     public function show(PurchaseOrder $purchase)
@@ -132,7 +143,10 @@ class PurchaseOrderController extends Controller
             'items.*.id'               => 'required|exists:purchase_order_items,id',
             'items.*.batch_number'     => 'required|string|max:100',
             'items.*.expired_date'     => 'required|date',
-            'items.*.qty_received'     => 'required|integer|min:0',
+            'items.*.qty_received'     => 'nullable|integer|min:0',
+            'items.*.qty_general'       => 'nullable|integer|min:0',
+            'items.*.qty_prb'           => 'nullable|integer|min:0',
+            'items.*.conversion_factor' => 'nullable|integer|min:1|max:10000',
             'items.*.buy_price'        => 'required|numeric|min:0',
             'items.*.discount_percent' => 'nullable|numeric|min:0|max:100',
             'items.*.new_sell_price'   => 'nullable|numeric|min:0',
@@ -157,40 +171,70 @@ class PurchaseOrderController extends Controller
                     ->where('purchase_order_id', $purchase->id)
                     ->findOrFail($row['id']);
 
-                $qty = (int)$row['qty_received'];
-                $price = (float)$row['buy_price'];
-                $discPct = (float) ($row['discount_percent'] ?? 0);
+                $conv = max(1, (int) ($row['conversion_factor'] ?? $item->conversion_factor ?? 1));
+                $hasSplit = array_key_exists('qty_general', $row) || array_key_exists('qty_prb', $row);
+                if ($hasSplit) {
+                    $qtyGeneralPacks = max(0, (int) ($row['qty_general'] ?? 0));
+                    $qtyPrbPacks     = max(0, (int) ($row['qty_prb'] ?? 0));
+                    $qty             = $qtyGeneralPacks + $qtyPrbPacks;
+                } else {
+                    $qty             = max(0, (int) ($row['qty_received'] ?? 0));
+                    $qtyGeneralPacks = $purchase->stock_channel === 'prb' ? 0 : $qty;
+                    $qtyPrbPacks     = $purchase->stock_channel === 'prb' ? $qty : 0;
+                }
+                $baseGeneral    = $qtyGeneralPacks * $conv;
+                $basePrb        = $qtyPrbPacks * $conv;
+                $totalBaseUnits = $baseGeneral + $basePrb;
+                $price          = (float) $row['buy_price'];
+                $discPct        = (float) ($row['discount_percent'] ?? 0);
 
                 $lineBruto = $qty * $price;
-                $lineDisc = round($lineBruto * ($discPct / 100), 2);$lineDpp = $lineBruto -$lineDisc;
+                $lineDisc = round($lineBruto * ($discPct / 100), 2);
+                $lineDpp = $lineBruto - $lineDisc;
 
-                $totalBruto +=$lineBruto;
-                $totalDiscount +=$lineDisc;
-                $totalDpp +=$lineDpp;
+                $totalBruto += $lineBruto;
+                $totalDiscount += $lineDisc;
+                $totalDpp += $lineDpp;
 
                 $item->update([
-                    'qty_received'     => $qty,
-                    'batch_number'     => $row['batch_number'],
-                    'expired_date'     => $row['expired_date'],
-                    'buy_price'        => $price,
-                    'discount_percent' => $discPct,
-                    'discount_amount'  => $lineDisc,
-                    'subtotal'         => $lineDpp,
+                    'conversion_factor' => $conv,
+                    'qty_received'      => $qty,
+                    'qty_general'       => $baseGeneral,
+                    'qty_prb'           => $basePrb,
+                    'batch_number'      => $row['batch_number'],
+                    'expired_date'      => $row['expired_date'],
+                    'buy_price'         => $price,
+                    'discount_percent'  => $discPct,
+                    'discount_amount'   => $lineDisc,
+                    'subtotal'          => $lineDpp,
                 ]);
 
-                if ($qty > 0) {
-                    $drug =$item->drug;
+                if ($totalBaseUnits > 0) {
+                    $drug = $item->drug;
                     $oldBuyPrice = (float) ($drug->batches()->latest()->value('buy_price') ?? 0);
-                    $oldSellPrice = (float)$drug->sell_price;
-                    $netUnitCost = round(($lineDpp * (1 + ($ppnPercent / 100))) /$qty, 2);
+                    $oldSellPrice = (float) $drug->sell_price;
+                    $netUnitCost = round(($lineDpp * (1 + ($ppnPercent / 100))) / $totalBaseUnits, 2);
 
-                    DrugBatch::create([
-                        'drug_id'      => $drug->id,
-                        'batch_number' => $row['batch_number'],
-                        'expired_date' => $row['expired_date'],
-                        'stock_qty'    => $qty,
-                        'buy_price'    => $netUnitCost,
-                    ]);
+                    if ($baseGeneral > 0) {
+                        DrugBatch::create([
+                            'drug_id'       => $drug->id,
+                            'stock_channel' => 'general',
+                            'batch_number'  => $row['batch_number'],
+                            'expired_date'  => $row['expired_date'],
+                            'stock_qty'     => $baseGeneral,
+                            'buy_price'     => $netUnitCost,
+                        ]);
+                    }
+                    if ($basePrb > 0) {
+                        DrugBatch::create([
+                            'drug_id'       => $drug->id,
+                            'stock_channel' => 'prb',
+                            'batch_number'  => $row['batch_number'],
+                            'expired_date'  => $row['expired_date'],
+                            'stock_qty'     => $basePrb,
+                            'buy_price'     => $netUnitCost,
+                        ]);
+                    }
 
                     $submittedSell = isset($row['new_sell_price']) &&$row['new_sell_price'] !== ''
                         ? (float) $row['new_sell_price']
