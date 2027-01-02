@@ -342,19 +342,61 @@
         </form>
     </div>
 
+    <!-- Email Recovery Akun Aktif -->
+    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+                <h3 class="text-sm font-bold text-slate-800">Email Recovery Akun Anda ({{ '@' . (auth()->user()->username ?? '-') }})</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Login cukup menggunakan <strong>Username</strong>. Tambahkan email di sini untuk pemulihan (reset password) jika suatu saat lupa sandi.</p>
+            </div>
+            @if(auth()->user()->email)
+                <span class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">
+                    Terdaftar: {{ auth()->user()->email }}
+                </span>
+            @else
+                <span class="text-[11px] px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-bold">
+                    Belum Diatur
+                </span>
+            @endif
+        </div>
+        <form action="{{ route('profile.recovery-email') }}" method="POST" class="flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+            @csrf
+            <div class="flex-1">
+                <label for="recovery_email_self" class="block text-xs font-bold text-slate-700 mb-1">Alamat Email Recovery</label>
+                <input id="recovery_email_self" type="email" name="email" value="{{ auth()->user()->email }}" required
+                       placeholder="Contoh: nama@gmail.com"
+                       class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+            </div>
+            <div class="flex gap-2">
+                <button type="submit" class="btn-primary px-5 py-2 rounded-lg text-xs font-bold shadow-sm">
+                    {{ auth()->user()->email ? 'Perbarui Email Recovery' : '+ Tambah Email Recovery' }}
+                </button>
+                @if(auth()->user()->email)
+                    <button type="submit" name="clear_email" value="1" formnovalidate onclick="return confirm('Hapus email recovery dari akun Anda?')" class="px-4 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">
+                        Hapus Email
+                    </button>
+                @endif
+            </div>
+        </form>
+    </div>
+
     <!-- Form Tambah Akun Baru + Daftar Privileges -->
     <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
         <h3 class="text-sm font-bold text-slate-800 mb-3">Tambah Akun Pengguna Baru</h3>
         <form action="{{ route('users.store') }}" method="POST" class="space-y-4">
             @csrf
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap *</label>
                     <input type="text" name="name" required placeholder="Nama Karyawan / Apoteker" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Email Login *</label>
-                    <input type="email" name="email" required placeholder="email@apotek.com" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Username Login *</label>
+                    <input type="text" name="username" required minlength="3" pattern="[A-Za-z0-9_-]+" placeholder="Contoh: kasir1" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Email Recovery (Opsional)</label>
+                    <input type="email" name="email" placeholder="Opsional untuk recovery" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Password Awal *</label>
@@ -420,7 +462,16 @@
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Akun Aktif</span>
                             <?php endif; ?>
                         </div>
-                        <p class="text-xs text-slate-500">{{ $usr->email }}</p>
+                        <p class="text-xs text-slate-500 mt-0.5">
+                            Username: <strong class="text-slate-700">{{ $usr->username ?? '-' }}</strong>
+                            &bull;
+                            Email Recovery:
+                            @if($usr->email)
+                                <span class="text-emerald-700 font-medium">{{ $usr->email }}</span>
+                            @else
+                                <span class="italic text-slate-400">Belum diatur</span>
+                            @endif
+                        </p>
                         <div class="flex flex-wrap gap-1.5 mt-2">
                             <?php if ($usr->role === 'admin'): ?>
                                 <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Semua Hak Akses (Full Access)</span>
@@ -455,14 +506,18 @@
                     @csrf
                     @method('PUT')
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                         <div>
                             <label class="block text-[11px] font-bold text-slate-700 mb-1">Nama Lengkap *</label>
                             <input type="text" name="name" value="{{ $usr->name }}" required class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white">
                         </div>
                         <div>
-                            <label class="block text-[11px] font-bold text-slate-700 mb-1">Email Login *</label>
-                            <input type="email" name="email" value="{{ $usr->email }}" required class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white">
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">Username Login *</label>
+                            <input type="text" name="username" value="{{ $usr->username }}" required minlength="3" pattern="[A-Za-z0-9_-]+" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-1">Email Recovery (Opsional)</label>
+                            <input type="email" name="email" value="{{ $usr->email }}" placeholder="Opsional untuk recovery" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white">
                         </div>
                         <div>
                             <label class="block text-[11px] font-bold text-slate-700 mb-1">Password Baru (Opsional)</label>

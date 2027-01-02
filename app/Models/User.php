@@ -31,6 +31,7 @@ use HasFactory, Notifiable;
 
     protected $fillable = [
         'name',
+        'username',
         'email',
         'password',
         'role',

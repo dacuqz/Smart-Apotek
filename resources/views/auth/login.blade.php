@@ -307,9 +307,21 @@
                 <p class="sc-subtitle text-sm mt-1">Masuk ke sistem manajemen &amp; kasir apotek</p>
             </div>
 
+            @if(session('success'))
+                <div role="status" class="mb-5 p-3.5 rounded-xl text-xs font-semibold {{ $isDark ? 'bg-emerald-500/15 border border-emerald-400/35 text-emerald-300' : 'bg-emerald-50 border border-emerald-200 text-emerald-700' }}">
+                    {{ session('success') }}
+                </div>
+            @endif
+
             @if(session('error'))
                 <div role="alert" class="sc-alert mb-5 p-3.5 rounded-xl text-xs font-semibold">
                     {{ session('error') }}
+                </div>
+            @endif
+
+            @if(session('recovery_error'))
+                <div role="alert" class="sc-alert mb-5 p-3.5 rounded-xl text-xs font-semibold">
+                    {{ session('recovery_error') }}
                 </div>
             @endif
 
@@ -323,12 +335,16 @@
                 </div>
             @endif
 
-            <form action="/login" method="POST" class="space-y-4">
+            @php
+                $showRecovery = session()->has('recovery_error') || old('recovery_username') || old('recovery_email') || $errors->has('recovery_username') || $errors->has('recovery_email') || $errors->has('new_password');
+            @endphp
+
+            <form id="login-form" action="/login" method="POST" class="space-y-4 {{ $showRecovery ? 'hidden' : '' }}">
                 @csrf
                 <div>
-                    <label for="email" class="sc-label block text-xs font-semibold mb-1.5">Email</label>
-                    <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="email"
-                           placeholder="nama@apotek.com"
+                    <label for="username" class="sc-label block text-xs font-semibold mb-1.5">Username</label>
+                    <input id="username" type="text" name="username" value="{{ old('username') }}" required autofocus autocomplete="username"
+                           placeholder="Masukkan username"
                            class="sc-login-input w-full rounded-xl border px-3.5 py-2.5 text-sm transition">
                 </div>
                 <div>
@@ -342,11 +358,55 @@
                         <input type="checkbox" name="remember" value="1" class="w-4 h-4 rounded border-slate-300 {{ $theme === 'vision_ui' ? 'accent-[#0075FF]' : ($theme === 'emerald_dark' ? 'accent-[#10B981]' : ($theme === 'royal_navy' ? 'accent-[#2563EB]' : 'accent-[#0891B2]')) }}">
                         <span>Ingat sesi saya</span>
                     </label>
+                    <button type="button" onclick="toggleRecoveryMode(true)" class="text-xs font-semibold {{ $isDark ? 'text-cyan-300 hover:text-cyan-200' : 'text-[#0891B2] hover:underline' }} cursor-pointer">
+                        Lupa password?
+                    </button>
                 </div>
                 <button type="submit"
                         id="login-btn" class="sc-login-btn w-full py-2.5 rounded-xl text-white text-sm font-semibold shadow-xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0075FF]">
                     Masuk
                 </button>
+            </form>
+
+            <!-- Form Recovery Akun menggunakan Email Recovery -->
+            <form id="recovery-form" action="{{ route('password.recover') }}" method="POST" class="space-y-3.5 {{ $showRecovery ? '' : 'hidden' }}">
+                @csrf
+                <div class="p-3 rounded-xl text-xs {{ $isDark ? 'bg-blue-500/10 border border-cyan-400/25 text-slate-300' : 'bg-cyan-50 border border-cyan-200 text-slate-600' }}">
+                    Masukkan <strong>Username</strong> dan <strong>Email Recovery</strong> yang terdaftar pada menu <em>Setting &amp; Akun</em> untuk mereset password Anda.
+                </div>
+                <div>
+                    <label for="recovery_username" class="sc-label block text-xs font-semibold mb-1.5">Username</label>
+                    <input id="recovery_username" type="text" name="recovery_username" value="{{ old('recovery_username') }}" required
+                           placeholder="Masukkan username akun"
+                           class="sc-login-input w-full rounded-xl border px-3.5 py-2.5 text-sm transition">
+                </div>
+                <div>
+                    <label for="recovery_email" class="sc-label block text-xs font-semibold mb-1.5">Email Recovery</label>
+                    <input id="recovery_email" type="email" name="recovery_email" value="{{ old('recovery_email') }}" required
+                           placeholder="email.recovery@domain.com"
+                           class="sc-login-input w-full rounded-xl border px-3.5 py-2.5 text-sm transition">
+                </div>
+                <div>
+                    <label for="new_password" class="sc-label block text-xs font-semibold mb-1.5">Password Baru</label>
+                    <input id="new_password" type="password" name="new_password" required minlength="6" autocomplete="new-password"
+                           placeholder="Minimal 6 karakter"
+                           class="sc-login-input w-full rounded-xl border px-3.5 py-2.5 text-sm transition">
+                </div>
+                <div>
+                    <label for="new_password_confirmation" class="sc-label block text-xs font-semibold mb-1.5">Konfirmasi Password Baru</label>
+                    <input id="new_password_confirmation" type="password" name="new_password_confirmation" required minlength="6" autocomplete="new-password"
+                           placeholder="Ulangi password baru"
+                           class="sc-login-input w-full rounded-xl border px-3.5 py-2.5 text-sm transition">
+                </div>
+                <button type="submit"
+                        class="sc-login-btn w-full py-2.5 rounded-xl text-white text-sm font-semibold shadow-xs cursor-pointer">
+                    Reset Password
+                </button>
+                <div class="text-center pt-1">
+                    <button type="button" onclick="toggleRecoveryMode(false)" class="text-xs font-semibold {{ $isDark ? 'text-slate-300 hover:text-white' : 'text-slate-600 hover:text-slate-900' }} cursor-pointer">
+                        &larr; Kembali ke Login
+                    </button>
+                </div>
             </form>
         </div>
         <p class="sc-footer text-center text-[11px] mt-4">
@@ -354,6 +414,14 @@
         </p>
     </div>
 <script>
+function toggleRecoveryMode(showRecovery) {
+    const loginForm = document.getElementById('login-form');
+    const recForm = document.getElementById('recovery-form');
+    if (loginForm && recForm) {
+        loginForm.classList.toggle('hidden', showRecovery);
+        recForm.classList.toggle('hidden', !showRecovery);
+    }
+}
 (function () {
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const card = document.getElementById('login-card');

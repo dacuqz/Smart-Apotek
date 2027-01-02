@@ -4,6 +4,17 @@ Dokumen ini diperbarui otomatis oleh `/usr/local/bin/sync-apotek-github.sh` seti
 
 ---
 
+## 2027-01-02 12:21:38 — Update (WEB): app/Http/Controllers/Api/ApiAuthController.php,app/Http/Controllers/AuthController.php app/Models/User.php (+4 file lainnya)
+- **Ditambahkan:**
+  - `database/migrations/2027_01_02_000001_make_email_nullable_and_backfill_usernames.php`
+- **Diubah:**
+  - `app/Http/Controllers/Api/ApiAuthController.php`
+  - `app/Http/Controllers/AuthController.php`
+  - `app/Models/User.php`
+  - `resources/views/auth/login.blade.php`
+  - `resources/views/settings/edit.blade.php`
+  - `routes/web.php`
+
 ## 2027-01-02 12:07:51 — Update (WEB): public/downloads/version.json
 - **Diubah:**
   - `public/downloads/version.json`

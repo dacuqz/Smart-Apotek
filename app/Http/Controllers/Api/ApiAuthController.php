@@ -13,17 +13,28 @@ class ApiAuthController extends Controller
     public function login(Request $request)
     {
         $validated = $request->validate([
-            'email'       => 'required|email',
+            'username'    => 'nullable|string|max:60',
+            'email'       => 'nullable|string|max:255',
             'password'    => 'required|string',
             'device_name' => 'nullable|string|max:100',
         ]);
 
-        $user = User::where('email', $validated['email'])->first();
+        $identifier = trim((string) ($validated['username'] ?? $validated['email'] ?? ''));
+        if ($identifier === '') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Username wajib diisi.',
+            ], 422);
+        }
+
+        $user = User::where('username', $identifier)
+            ->orWhere('email', $identifier)
+            ->first();
 
         if (!$user || !Hash::check($validated['password'], $user->password)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Email atau password tidak sesuai.',
+                'message' => 'Username atau password tidak sesuai.',
             ], 401);
         }
 
@@ -37,6 +48,7 @@ class ApiAuthController extends Controller
             'user'    => [
                 'id'            => $user->id,
                 'name'          => $user->name,
+                'username'      => $user->username,
                 'email'         => $user->email,
                 'role'          => $user->role,
                 'permissions'   => $user->role === 'admin'
@@ -58,6 +70,7 @@ class ApiAuthController extends Controller
             'user'    => [
                 'id'            => $user->id,
                 'name'          => $user->name,
+                'username'      => $user->username,
                 'email'         => $user->email,
                 'role'          => $user->role,
                 'permissions'   => $user->role === 'admin'

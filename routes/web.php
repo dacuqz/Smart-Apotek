@@ -24,10 +24,12 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+Route::post('/recovery', [AuthController::class, 'recoverPassword'])->name('password.recover');
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::post('/profile/avatar', [AuthController::class, 'uploadAvatar'])->name('profile.avatar');
+    Route::post('/profile/recovery-email', [AuthController::class, 'updateRecoveryEmail'])->name('profile.recovery-email');
 
     Route::get('/', [DashboardController::class, 'index'])
         ->middleware(CheckPermission::class . ':dashboard')
