@@ -84,13 +84,23 @@
                         <?php endif; ?>
                     </td>
                     <td class="px-4 py-3 text-right">
-                        <div class="flex flex-col items-end gap-1.5">
+                        <div class="flex flex-wrap justify-end gap-1.5">
                             <a href="{{ route('purchases.show', $po) }}" class="inline-block px-3 py-1.5 rounded-lg text-xs font-bold {{ $po->status === 'ordered' ? 'btn-primary' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}">
-                                {{ $po->status === 'ordered' ? 'Input Faktur & Terima' : 'Detail / Pelunasan' }}
+                                {{ $po->status === 'ordered' ? 'Input Faktur' : 'Detail' }}
+                            </a>
+                            <a href="{{ route('purchases.edit', $po) }}" class="inline-block px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-50 border border-amber-300 text-amber-800 hover:bg-amber-100">
+                                {{ $po->status === 'ordered' ? 'Edit PO' : 'Edit Faktur' }}
                             </a>
                             <a href="{{ route('purchases.print-sp', $po) }}" target="_blank" class="inline-block px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">
                                 Cetak SP
                             </a>
+                            <form action="{{ route('purchases.destroy', $po) }}" method="POST" onsubmit="return confirmDeletePo('{{ addslashes($po->po_number) }}', '{{ $po->status }}')" class="inline">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100">
+                                    Hapus
+                                </button>
+                            </form>
                         </div>
                     </td>
                 </tr>
@@ -104,4 +114,14 @@
         </table>
     </div>
 </div>
+<script>
+function confirmDeletePo(poNumber, status) {
+    const warn = status === 'received'
+        ? `PERINGATAN: Faktur ${poNumber} sudah berstatus DITERIMA. Menghapus faktur ini akan mengurangi stok batch terkait.\n\nLanjutkan ke konfirmasi kedua?`
+        : `Hapus Surat Pesanan ${poNumber}?`;
+    if (!confirm(warn)) return false;
+    const typed = prompt(`Konfirmasi Ganda: Ketik HAPUS untuk menghapus dokumen ${poNumber}:`);
+    return (typed || '').trim().toUpperCase() === 'HAPUS';
+}
+</script>
 @endsection

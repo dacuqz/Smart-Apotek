@@ -81,6 +81,7 @@ Route::middleware(['auth', EnsureSingleWebSession::class])->group(function () {
         Route::post('/drugs', [DrugController::class, 'store'])->name('drugs.store');
         Route::post('/drugs/import', [DrugController::class, 'import'])->name('drugs.import');
         Route::put('/drugs/{drug}', [DrugController::class, 'update'])->name('drugs.update');
+        Route::delete('/drugs/{drug}', [DrugController::class, 'destroy'])->name('drugs.destroy');
         Route::post('/drugs/{drug}/batches', [DrugController::class, 'storeBatch'])->name('drugs.batches.store');
         Route::post('/drugs/{drug}/transfer-channel', [DrugController::class, 'transferChannel'])->name('drugs.transfer-channel');
         Route::post('/drugs/{drug}/tiers', [DrugController::class, 'storeTier'])->name('drugs.tiers.store');
@@ -129,6 +130,9 @@ Route::middleware(['auth', EnsureSingleWebSession::class])->group(function () {
         Route::get('/purchases/create', [PurchaseOrderController::class, 'create'])->name('purchases.create');
         Route::post('/purchases', [PurchaseOrderController::class, 'store'])->name('purchases.store');
         Route::get('/purchases/{purchase}', [PurchaseOrderController::class, 'show'])->name('purchases.show');
+        Route::get('/purchases/{purchase}/edit', [PurchaseOrderController::class, 'edit'])->name('purchases.edit');
+        Route::put('/purchases/{purchase}', [PurchaseOrderController::class, 'update'])->name('purchases.update');
+        Route::delete('/purchases/{purchase}', [PurchaseOrderController::class, 'destroy'])->name('purchases.destroy');
         Route::get('/purchases/{purchase}/print-sp', [PurchaseOrderController::class, 'printSp'])->name('purchases.print-sp');
         Route::post('/purchases/{purchase}/receive', [PurchaseOrderController::class, 'receive'])->name('purchases.receive');
         Route::post('/purchases/{purchase}/pay', [PurchaseOrderController::class, 'markAsPaid'])->name('purchases.pay');

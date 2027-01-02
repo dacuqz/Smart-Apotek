@@ -607,4 +607,32 @@ class DrugController extends Controller
             return back()->with('error', $e->getMessage());
         }
     }
+
+    public function destroy(Drug $drug)
+    {
+        $drugName = $drug->name;
+        try {
+            DB::transaction(function () use ($drug) {
+                $hasSales = DB::table('sale_items')->where('drug_id', $drug->id)->exists();
+                if ($hasSales) {
+                    throw new \RuntimeException("Obat \"{$drug->name}\" tidak dapat dihapus karena sudah tercatat pada riwayat transaksi penjualan.");
+                }
+                $hasPo = DB::table('purchase_order_items')->where('drug_id', $drug->id)->exists();
+                if ($hasPo) {
+                    throw new \RuntimeException("Obat \"{$drug->name}\" tidak dapat dihapus karena masih tercatat pada dokumen PO / Faktur.");
+                }
+
+                DB::table('stock_channel_transfers')->where('drug_id', $drug->id)->delete();
+                DB::table('stock_opnames')->where('drug_id', $drug->id)->delete();
+                $drug->priceTiers()->delete();
+                $drug->priceHistories()->delete();
+                $drug->batches()->delete();
+                $drug->delete();
+            });
+
+            return back()->with('success', "Obat \"{$drugName}\" berhasil dihapus dari Master Obat.");
+        } catch (\Throwable $e) {
+            return back()->with('error', $e->getMessage());
+        }
+    }
 }

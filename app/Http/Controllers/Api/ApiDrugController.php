@@ -3,12 +3,16 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\DosageForm;
 use App\Models\Drug;
 use App\Models\DrugBatch;
 use App\Models\DrugCategory;
+use App\Models\DrugClass;
+use App\Models\DrugMaker;
 use App\Models\DrugPriceHistory;
 use App\Models\DrugPriceTier;
 use App\Models\DrugUnit;
+use App\Models\StockChannelTransfer;
 use App\Models\Supplier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -19,10 +23,13 @@ class ApiDrugController extends Controller
     public function meta()
     {
         return response()->json([
-            'success'    => true,
-            'categories' => DrugCategory::orderBy('name')->pluck('name')->values(),
-            'units'      => DrugUnit::orderBy('name')->pluck('name')->values(),
-            'suppliers'  => Supplier::orderBy('name')->get(['id', 'name']),
+            'success'      => true,
+            'categories'   => DrugCategory::orderBy('name')->pluck('name')->values(),
+            'units'        => DrugUnit::orderBy('name')->pluck('name')->values(),
+            'makers'       => DrugMaker::orderBy('name')->pluck('name')->values(),
+            'dosage_forms' => DosageForm::orderBy('name')->pluck('name')->values(),
+            'drug_classes' => DrugClass::orderBy('name')->pluck('name')->values(),
+            'suppliers'    => Supplier::orderBy('name')->get(['id', 'name']),
         ]);
     }
 
@@ -100,11 +107,14 @@ class ApiDrugController extends Controller
 
     public function store(Request $request)
     {
-        $validated =$request->validate([
+        $validated = $request->validate([
             'category'         => 'required|string|max:80',
             'stock_channel'    => 'required|in:general,prb',
             'barcode'          => 'nullable|string|max:100|unique:drugs,barcode',
             'name'             => 'required|string|max:255',
+            'maker'            => 'nullable|string|max:120',
+            'dosage_form'      => 'nullable|string|max:100',
+            'drug_class'       => 'nullable|string|max:100',
             'unit'             => 'required|string|max:50',
             'min_buffer_stock' => 'nullable|integer|min:0',
             'buy_price'        => 'nullable|numeric|min:0',
@@ -114,17 +124,28 @@ class ApiDrugController extends Controller
 
         $cat = trim($validated['category']);
         $unit = trim($validated['unit']);
+        $maker = trim((string) ($validated['maker'] ?? ''));
+        $dosageForm = trim((string) ($validated['dosage_form'] ?? ''));
+        $drugClass = trim((string) ($validated['drug_class'] ?? ''));
         DB::table('drug_categories')->insertOrIgnore(['name' => $cat, 'created_at' => now(), 'updated_at' => now()]);
         DB::table('drug_units')->insertOrIgnore(['name' => $unit, 'created_at' => now(), 'updated_at' => now()]);
+        if ($maker !== '') DB::table('drug_makers')->insertOrIgnore(['name' => $maker, 'created_at' => now(), 'updated_at' => now()]);
+        if ($dosageForm !== '') DB::table('dosage_forms')->insertOrIgnore(['name' => $dosageForm, 'created_at' => now(), 'updated_at' => now()]);
+        if ($drugClass !== '') DB::table('drug_classes')->insertOrIgnore(['name' => $drugClass, 'created_at' => now(), 'updated_at' => now()]);
 
-        $prefix = $validated['stock_channel'] === 'prb' ? 'PRB-' : 'OBT-';$drug = Drug::create([
+        $prefix = $validated['stock_channel'] === 'prb' ? 'PRB-' : 'OBT-';
+        $drug = Drug::create([
             'category'         => $cat,
             'stock_channel'    => $validated['stock_channel'],
-            'barcode'          => !empty($validated['barcode']) ? trim($validated['barcode']) :$prefix . strtoupper(Str::random(6)),
+            'barcode'          => !empty($validated['barcode']) ? trim($validated['barcode']) : $prefix . strtoupper(Str::random(6)),
             'name'             => trim($validated['name']),
+            'maker'            => $maker !== '' ? $maker : null,
+            'dosage_form'      => $dosageForm !== '' ? $dosageForm : null,
+            'drug_class'       => $drugClass !== '' ? $drugClass : null,
             'unit'             => $unit,
             'min_buffer_stock' => (int) ($validated['min_buffer_stock'] ?? 10),
-            'buy_price'        => (float) ($validated['buy_price'] ?? 0), 'sell_price'       => (float)$validated['sell_price'],
+            'buy_price'        => (float) ($validated['buy_price'] ?? 0),
+            'sell_price'       => (float) $validated['sell_price'],
             'supplier_id'      => $validated['supplier_id'] ?? null,
         ]);
 
@@ -145,30 +166,41 @@ class ApiDrugController extends Controller
         ]);
     }
 
-    public function update(Request $request, Drug$drug)
+    public function update(Request $request, Drug $drug)
     {
-        $validated =$request->validate([
-            'name'         => 'required|string|max:255',
-            'category'     => 'required|string|max:80',
-            'unit'         => 'required|string|max:50',
-            'buy_price'    => 'nullable|numeric|min:0',
-            'sell_price'   => 'required|numeric|min:0',
-            'supplier_id'  => 'nullable|exists:suppliers,id',
-            'price_reason' => 'nullable|string|max:255',
+        $validated = $request->validate([
+            'name'          => 'required|string|max:255',
+            'category'      => 'required|string|max:80',
+            'unit'          => 'required|string|max:50',
+            'maker'         => 'nullable|string|max:120',
+            'dosage_form'   => 'nullable|string|max:100',
+            'drug_class'    => 'nullable|string|max:100',
+            'stock_channel' => 'nullable|in:general,prb',
+            'buy_price'     => 'nullable|numeric|min:0',
+            'sell_price'    => 'required|numeric|min:0',
+            'supplier_id'   => 'nullable|exists:suppliers,id',
+            'price_reason'  => 'nullable|string|max:255',
         ]);
 
-        $oldSell = (float)$drug->sell_price;
-        $oldBuy = (float)$drug->buy_price;
-        $newSell = (float)$validated['sell_price'];
-        $newBuy = isset($validated['buy_price']) ? (float) $validated['buy_price'] :$oldBuy;
+        $oldSell = (float) $drug->sell_price;
+        $oldBuy = (float) $drug->buy_price;
+        $newSell = (float) $validated['sell_price'];
+        $newBuy = isset($validated['buy_price']) ? (float) $validated['buy_price'] : $oldBuy;
+        $maker = trim((string) ($validated['maker'] ?? ''));
+        $dosageForm = trim((string) ($validated['dosage_form'] ?? ''));
+        $drugClass = trim((string) ($validated['drug_class'] ?? ''));
 
         $drug->update([
-            'name'        => trim($validated['name']),
-            'category'    => trim($validated['category']),
-            'unit'        => trim($validated['unit']),
-            'buy_price'   => $newBuy,
-            'sell_price'  => $newSell,
-            'supplier_id' => $validated['supplier_id'] ?? null,
+            'name'          => trim($validated['name']),
+            'category'      => trim($validated['category']),
+            'unit'          => trim($validated['unit']),
+            'maker'         => $maker !== '' ? $maker : null,
+            'dosage_form'   => $dosageForm !== '' ? $dosageForm : null,
+            'drug_class'    => $drugClass !== '' ? $drugClass : null,
+            'stock_channel' => $validated['stock_channel'] ?? $drug->stock_channel,
+            'buy_price'     => $newBuy,
+            'sell_price'    => $newSell,
+            'supplier_id'   => $validated['supplier_id'] ?? null,
         ]);
 
         if ($oldSell !=$newSell || $oldBuy !=$newBuy) {
@@ -190,29 +222,128 @@ class ApiDrugController extends Controller
         ]);
     }
 
-    public function storeBatch(Request $request, Drug$drug)
+    public function storeBatch(Request $request, Drug $drug)
     {
-        $validated =$request->validate([
-            'batch_number' => 'required|string|max:100',
-            'expired_date' => 'required|date',
-            'stock_qty'    => 'required|integer|min:1',
-            'buy_price'    => 'required|numeric|min:0',
+        $validated = $request->validate([
+            'stock_channel' => 'nullable|in:general,prb',
+            'batch_number'  => 'required|string|max:100',
+            'expired_date'  => 'required|date',
+            'stock_qty'     => 'required|integer|min:1',
+            'buy_price'     => 'required|numeric|min:0',
         ]);
 
         DrugBatch::create([
-            'drug_id'      => $drug->id,
-            'batch_number' => trim($validated['batch_number']),
-            'expired_date' => $validated['expired_date'],
-            'stock_qty'    => (int) $validated['stock_qty'],
-            'buy_price'    => (float) $validated['buy_price'],
+            'drug_id'       => $drug->id,
+            'stock_channel' => $validated['stock_channel'] ?? ($drug->stock_channel === 'prb' ? 'prb' : 'general'),
+            'batch_number'  => trim($validated['batch_number']),
+            'expired_date'  => $validated['expired_date'],
+            'stock_qty'     => (int) $validated['stock_qty'],
+            'buy_price'     => (float) $validated['buy_price'],
         ]);
 
-        $drug->update(['buy_price' => (float)$validated['buy_price']]);
+        $drug->update(['buy_price' => (float) $validated['buy_price']]);
 
         return response()->json([
             'success' => true,
             'message' => "Batch baru untuk {$drug->name} berhasil ditambahkan.",
         ]);
+    }
+
+    public function transferChannel(Request $request, Drug $drug)
+    {
+        $validated = $request->validate([
+            'source_batch_id' => 'required|integer',
+            'qty'             => 'required|integer|min:1',
+            'reason'          => 'nullable|string|max:255',
+        ]);
+
+        $qty = (int) $validated['qty'];
+        $reason = trim((string) ($validated['reason'] ?? '')) ?: 'Transfer antar jalur (Android)';
+
+        try {
+            $msg = DB::transaction(function () use ($request, $drug, $validated, $qty, $reason) {
+                $source = DrugBatch::where('id', $validated['source_batch_id'])
+                    ->where('drug_id', $drug->id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                if ($source->stock_qty < $qty) {
+                    throw new \RuntimeException("Stok batch {$source->batch_number} tidak cukup (tersedia {$source->stock_qty}).");
+                }
+
+                $fromCh = $source->stock_channel === 'prb' ? 'prb' : 'general';
+                $toCh = $fromCh === 'prb' ? 'general' : 'prb';
+
+                $source->decrement('stock_qty', $qty);
+
+                $target = DrugBatch::where('drug_id', $drug->id)
+                    ->where('stock_channel', $toCh)
+                    ->where('batch_number', $source->batch_number)
+                    ->whereDate('expired_date', $source->expired_date)
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($target) {
+                    $target->increment('stock_qty', $qty);
+                } else {
+                    $target = DrugBatch::create([
+                        'drug_id'       => $drug->id,
+                        'stock_channel' => $toCh,
+                        'batch_number'  => $source->batch_number,
+                        'expired_date'  => $source->expired_date,
+                        'buy_price'     => $source->buy_price,
+                        'stock_qty'     => $qty,
+                    ]);
+                }
+
+                StockChannelTransfer::create([
+                    'drug_id'         => $drug->id,
+                    'source_batch_id' => $source->id,
+                    'target_batch_id' => $target->id,
+                    'batch_number'    => $source->batch_number,
+                    'expired_date'    => $source->expired_date,
+                    'from_channel'    => $fromCh,
+                    'to_channel'      => $toCh,
+                    'qty'             => $qty,
+                    'reason'          => $reason,
+                    'user_id'         => $request->user()?->id,
+                    'transferred_at'  => now(),
+                ]);
+
+                $fromLbl = $fromCh === 'prb' ? 'PRB' : 'Umum';
+                $toLbl = $toCh === 'prb' ? 'PRB' : 'Umum';
+                return "Transfer {$qty} {$drug->unit} dari {$fromLbl} ke {$toLbl} berhasil.";
+            });
+
+            return response()->json(['success' => true, 'message' => $msg]);
+        } catch (\Throwable $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
+        }
+    }
+
+    public function destroy(Drug $drug)
+    {
+        $drugName = $drug->name;
+        try {
+            DB::transaction(function () use ($drug) {
+                if (DB::table('sale_items')->where('drug_id', $drug->id)->exists()) {
+                    throw new \RuntimeException("Obat \"{$drug->name}\" sudah memiliki riwayat penjualan sehingga tidak dapat dihapus.");
+                }
+                if (DB::table('purchase_order_items')->where('drug_id', $drug->id)->exists()) {
+                    throw new \RuntimeException("Obat \"{$drug->name}\" masih tercatat pada dokumen PO / Faktur.");
+                }
+                DB::table('stock_channel_transfers')->where('drug_id', $drug->id)->delete();
+                DB::table('stock_opnames')->where('drug_id', $drug->id)->delete();
+                $drug->priceTiers()->delete();
+                $drug->priceHistories()->delete();
+                $drug->batches()->delete();
+                $drug->delete();
+            });
+
+            return response()->json(['success' => true, 'message' => "Obat \"{$drugName}\" berhasil dihapus."]);
+        } catch (\Throwable $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
+        }
     }
 
     public function storeTier(Request $request, Drug$drug)

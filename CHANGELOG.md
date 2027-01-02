@@ -4,6 +4,22 @@ Dokumen ini diperbarui otomatis oleh `/usr/local/bin/sync-apotek-github.sh` seti
 
 ---
 
+## 2027-01-02 17:30:01 — Update (WEB): app/Http/Controllers/Api/ApiDrugController.php,app/Http/Controllers/Api/ApiPurchaseOrderController.php app/Http/Controllers/DrugController.php (+9 file lainnya)
+- **Ditambahkan:**
+  - `resources/views/purchases/edit.blade.php`
+- **Diubah:**
+  - `app/Http/Controllers/Api/ApiDrugController.php`
+  - `app/Http/Controllers/Api/ApiPurchaseOrderController.php`
+  - `app/Http/Controllers/DrugController.php`
+  - `app/Http/Controllers/PurchaseOrderController.php`
+  - `resources/views/drugs/index.blade.php`
+  - `resources/views/purchases/create.blade.php`
+  - `resources/views/purchases/index.blade.php`
+  - `resources/views/purchases/print-sp.blade.php`
+  - `resources/views/purchases/show.blade.php`
+  - `routes/api.php`
+  - `routes/web.php`
+
 ## 2027-01-02 14:43:46 — Update (WEB): app/Http/Controllers/Api/ApiAuthController.php,app/Http/Controllers/AuthController.php app/Http/Middleware/EnsureSingleWebSession.php (+2 file lainnya)
 - **Ditambahkan:**
   - `app/Http/Middleware/EnsureSingleWebSession.php`

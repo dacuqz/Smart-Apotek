@@ -35,6 +35,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/drugs', [ApiDrugController::class, 'store']);
     Route::post('/drugs/{drug}/update', [ApiDrugController::class, 'update']);
     Route::post('/drugs/{drug}/batches', [ApiDrugController::class, 'storeBatch']);
+    Route::post('/drugs/{drug}/transfer-channel', [ApiDrugController::class, 'transferChannel']);
+    Route::delete('/drugs/{drug}', [ApiDrugController::class, 'destroy']);
     Route::post('/drugs/{drug}/tiers', [ApiDrugController::class, 'storeTier']);
     Route::post('/drug-tiers/{drugPriceTier}/delete', [ApiDrugController::class, 'destroyTier']);
 
@@ -50,6 +52,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/purchases', [ApiPurchaseOrderController::class, 'index']);
     Route::post('/purchases', [ApiPurchaseOrderController::class, 'store']);
     Route::post('/purchases/{purchase}/receive', [ApiPurchaseOrderController::class, 'receive']);
+    Route::post('/purchases/{purchase}/update', [ApiPurchaseOrderController::class, 'update']);
+    Route::post('/purchases/{purchase}/pay', [ApiPurchaseOrderController::class, 'markAsPaid']);
+    Route::delete('/purchases/{purchase}', [ApiPurchaseOrderController::class, 'destroy']);
 
     // Asisten AI
     Route::post('/ai-assistant/ask', [\App\Http\Controllers\Api\ApiAiAssistantController::class, 'ask']);

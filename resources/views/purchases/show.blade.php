@@ -3,11 +3,26 @@
 
 @section('content')
 <div class="max-w-6xl space-y-6">
-    <div class="no-print flex items-center justify-between">
+    <div class="no-print flex flex-wrap items-center justify-between gap-2">
         <a href="{{ route('purchases.index') }}" class="text-xs font-bold text-primary hover:underline">&larr; Kembali ke Daftar PO</a>
-        <button type="button" onclick="window.print()" class="px-4 py-2 rounded-lg bg-slate-800 text-white text-xs font-bold">
-            Cetak Dokumen
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ route('purchases.edit', $purchase) }}" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">
+                {{ $purchase->status === 'ordered' ? 'Edit PO' : 'Edit Faktur' }}
+            </a>
+            <a href="{{ route('purchases.print-sp', $purchase) }}" target="_blank" class="px-4 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold">
+                Cetak SP (16,5&times;21,5cm)
+            </a>
+            <form action="{{ route('purchases.destroy', $purchase) }}" method="POST" onsubmit="if(!confirm('Hapus dokumen {{ addslashes($purchase->po_number) }}?')) return false; return (prompt('Konfirmasi Ganda: Ketik HAPUS untuk melanjutkan:') || '').trim().toUpperCase() === 'HAPUS';" class="inline">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">
+                    Hapus {{ $purchase->status === 'ordered' ? 'PO' : 'Faktur' }}
+                </button>
+            </form>
+            <button type="button" onclick="window.print()" class="px-4 py-2 rounded-lg bg-slate-800 text-white text-xs font-bold">
+                Cetak Dokumen
+            </button>
+        </div>
     </div>
 
     <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">

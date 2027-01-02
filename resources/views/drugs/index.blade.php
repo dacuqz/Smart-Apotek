@@ -186,6 +186,7 @@
                 <button type="button" onclick="document.getElementById('batch-box-{{ $drug->id }}').classList.toggle('hidden')" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold">+ Batch</button>
                 <button type="button" onclick="document.getElementById('transfer-box-{{ $drug->id }}').classList.toggle('hidden')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Transfer Jalur</button>
                 <button type="button" onclick="document.getElementById('history-box-{{ $drug->id }}').classList.toggle('hidden')" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-bold">Riwayat ({{ $drug->priceHistories->count() }})</button>
+                <button type="button" onclick="openDeleteDrugModal({{ $drug->id }}, '{{ addslashes($drug->name) }}', {{ (int) $totalStock }}, '{{ addslashes($drug->unit) }}')" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Hapus</button>
             </div>
             <?php endif; ?>
         </div>
@@ -458,5 +459,65 @@
 <div class="mt-5">
     {{ $drugs->links() }}
 </div>
+
+<!-- Modal Konfirmasi Ganda Hapus Obat -->
+<div id="delete-drug-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-rose-200 shadow-2xl max-w-md w-full p-6 space-y-4">
+        <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center font-extrabold shrink-0">!</div>
+            <div>
+                <h3 class="text-base font-bold text-slate-900">Konfirmasi Ganda Hapus Obat</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Tindakan ini akan menghapus obat beserta seluruh batch, harga bertingkat, dan riwayat harganya secara permanen.</p>
+            </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-900">
+            <div>Obat: <strong id="del-drug-name">-</strong></div>
+            <div class="mt-0.5">Sisa Stok Saat Ini: <strong id="del-drug-stock">0</strong></div>
+        </div>
+
+        <form id="delete-drug-form" method="POST" action="" class="space-y-3">
+            @csrf
+            @method('DELETE')
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">
+                    Ketik <span class="font-mono text-rose-700">HAPUS</span> untuk mengaktifkan tombol hapus:
+                </label>
+                <input type="text" id="del-drug-confirm-input" autocomplete="off" placeholder="Ketik HAPUS di sini"
+                       oninput="onDeleteDrugInput()"
+                       class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono uppercase">
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeDeleteDrugModal()" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+                    Batal
+                </button>
+                <button type="submit" id="del-drug-submit-btn" disabled
+                        class="px-5 py-2 rounded-lg bg-rose-600 disabled:bg-rose-300 disabled:cursor-not-allowed hover:bg-rose-700 text-white text-xs font-bold shadow-sm">
+                    Ya, Hapus Permanen
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openDeleteDrugModal(id, name, stock, unit) {
+    document.getElementById('del-drug-name').textContent = name;
+    document.getElementById('del-drug-stock').textContent = stock + ' ' + unit;
+    document.getElementById('delete-drug-form').action = '/drugs/' + id;
+    const inp = document.getElementById('del-drug-confirm-input');
+    inp.value = '';
+    document.getElementById('del-drug-submit-btn').disabled = true;
+    document.getElementById('delete-drug-modal').classList.remove('hidden');
+    setTimeout(() => inp.focus(), 50);
+}
+function closeDeleteDrugModal() {
+    document.getElementById('delete-drug-modal').classList.add('hidden');
+}
+function onDeleteDrugInput() {
+    const val = (document.getElementById('del-drug-confirm-input').value || '').trim().toUpperCase();
+    document.getElementById('del-drug-submit-btn').disabled = (val !== 'HAPUS');
+}
+</script>
 
 @endsection
