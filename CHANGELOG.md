@@ -4,6 +4,10 @@ Dokumen ini diperbarui otomatis oleh `/usr/local/bin/sync-apotek-github.sh` seti
 
 ---
 
+## 2027-01-02 12:07:51 — Update (WEB): public/downloads/version.json
+- **Diubah:**
+  - `public/downloads/version.json`
+
 ## 2027-01-02 12:00:01 — Update (WEB): app/Http/Controllers/AppDownloadController.php
 - **Diubah:**
   - `app/Http/Controllers/AppDownloadController.php`
