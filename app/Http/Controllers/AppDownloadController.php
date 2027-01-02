@@ -64,10 +64,12 @@ class AppDownloadController extends Controller
     {
         $logoPath = storage_path('app/public/branding/logo.png');
         $exists = file_exists($logoPath);
+        $themeTemplate = \App\Models\Setting::value('theme_template') ?? 'vision_ui';
 
         return response()->json([
-            'success'  => true,
-            'logo_url' => $exists ? asset('storage/branding/logo.png') . '?v=' . filemtime($logoPath) : null,
+            'success'        => true,
+            'logo_url'       => $exists ? asset('storage/branding/logo.png') . '?v=' . filemtime($logoPath) : null,
+            'theme_template' => $themeTemplate,
         ]);
     }
 
