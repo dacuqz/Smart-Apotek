@@ -87,6 +87,27 @@ $themes = [
         'btn_hover'      => '#0E7490',
         'accent_hex'     => '#0891B2',
     ],
+    'vision_ui' => [
+        'body'           => 'text-slate-100',
+        'sidebar'        => 'bg-[#060B26]/95 text-slate-300 border-r border-white/10',
+        'sidebar_border' => 'border-white/10',
+        'logo_bg'        => 'bg-gradient-to-br from-[#0075FF] to-[#2CD9FF] text-white shadow-lg shadow-blue-500/30',
+        'brand_title'    => 'text-white',
+        'brand_sub'      => 'text-[#2CD9FF]',
+        'nav_active'     => 'bg-[#1A1F37] text-white font-semibold shadow-xs border border-[#0075FF]/40',
+        'nav_idle'       => 'text-slate-300 hover:bg-white/10 hover:text-white',
+        'user_box'       => 'bg-[#1A1F37]/80 border-white/10',
+        'user_name'      => 'text-white',
+        'user_role'      => 'text-[#2CD9FF]',
+        'logout_btn'     => 'bg-[#0075FF] hover:bg-blue-500 text-white',
+        'topbar'         => 'bg-[#060B26]/85 text-white border-b border-white/10 backdrop-blur-md',
+        'topbar_accent'  => 'text-[#2CD9FF]',
+        'clock_badge'    => 'bg-[#1A1F37] text-[#2CD9FF] border border-[#0075FF]/30',
+        'avatar_bg'      => 'bg-[#0075FF] text-white',
+        'btn_bg'         => '#0075FF',
+        'btn_hover'      => '#005CE6',
+        'accent_hex'     => '#2CD9FF',
+    ],
 ];
 
 $t = $themes[$activeTheme] ?? $themes['emerald_dark'];
@@ -375,6 +396,233 @@ $t = $themes[$activeTheme] ?? $themes['emerald_dark'];
             }
         }
 
+        /* === TEMA 5: VISION UI PRO (Cosmic Dark Glassmorphism) === */
+        body[data-theme="vision_ui"] {
+            background-color: #060B26 !important;
+            background-image:
+                radial-gradient(circle at 12% 10%, rgba(0, 117, 255, 0.28) 0%, transparent 38%),
+                radial-gradient(circle at 88% 12%, rgba(88, 44, 255, 0.22) 0%, transparent 40%),
+                radial-gradient(circle at 50% 92%, rgba(1, 181, 116, 0.14) 0%, transparent 42%);
+            background-attachment: fixed;
+            color: #F8FAFC !important;
+            font-family: 'Work Sans', ui-sans-serif, system-ui, sans-serif;
+        }
+        body[data-theme="vision_ui"] h1,
+        body[data-theme="vision_ui"] h2,
+        body[data-theme="vision_ui"] h3,
+        body[data-theme="vision_ui"] .font-extrabold {
+            font-family: 'Outfit', ui-sans-serif, system-ui, sans-serif;
+            letter-spacing: -0.015em;
+        }
+        body[data-theme="vision_ui"] table,
+        body[data-theme="vision_ui"] td,
+        body[data-theme="vision_ui"] th,
+        body[data-theme="vision_ui"] .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        body[data-theme="vision_ui"] main {
+            animation: scFadeIn 220ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        body[data-theme="vision_ui"] aside {
+            background: linear-gradient(111.84deg, rgba(6, 11, 38, 0.96) 59.3%, rgba(26, 31, 55, 0.72) 100%) !important;
+            backdrop-filter: blur(22px);
+        }
+        body[data-theme="vision_ui"] aside nav a {
+            position: relative;
+            transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms ease, color 200ms ease, box-shadow 200ms ease;
+        }
+        body[data-theme="vision_ui"] aside nav a::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 50%;
+            width: 3px;
+            height: 0;
+            border-radius: 9999px;
+            background: #2CD9FF;
+            transform: translateY(-50%);
+            transition: height 200ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        body[data-theme="vision_ui"] aside nav a:hover:not(.shadow-xs) {
+            transform: translateX(3px);
+        }
+        body[data-theme="vision_ui"] aside nav a:hover:not(.shadow-xs)::before {
+            height: 55%;
+        }
+        body[data-theme="vision_ui"] aside nav a.shadow-xs {
+            background: linear-gradient(135deg, rgba(0, 117, 255, 0.92) 0%, rgba(26, 31, 55, 0.95) 100%) !important;
+            box-shadow: 0 8px 20px -6px rgba(0, 117, 255, 0.55);
+        }
+        body[data-theme="vision_ui"] main .bg-white,
+        body[data-theme="vision_ui"] main .grid-stack-item-content {
+            background: linear-gradient(127.09deg, rgba(6, 11, 40, 0.92) 19.41%, rgba(15, 21, 53, 0.74) 76.65%) !important;
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-color: rgba(226, 232, 240, 0.13) !important;
+            color: #F8FAFC !important;
+            box-shadow: 0 14px 34px -20px rgba(0, 0, 0, 0.75);
+            transition: border-color 220ms ease, box-shadow 220ms ease, transform 200ms ease;
+        }
+        body[data-theme="vision_ui"] main .bg-white.rounded-xl:hover,
+        body[data-theme="vision_ui"] main .bg-white.rounded-2xl:hover,
+        body[data-theme="vision_ui"] main .grid-stack-item-content:hover {
+            border-color: rgba(44, 217, 255, 0.42) !important;
+            box-shadow: 0 18px 40px -18px rgba(0, 117, 255, 0.35);
+            background-image:
+                radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(44, 217, 255, 0.12), transparent 70%),
+                linear-gradient(127.09deg, rgba(6, 11, 40, 0.92) 19.41%, rgba(15, 21, 53, 0.74) 76.65%) !important;
+        }
+        body[data-theme="vision_ui"] main .bg-slate-50,
+        body[data-theme="vision_ui"] main .bg-slate-50\/70,
+        body[data-theme="vision_ui"] main .bg-slate-50\/50,
+        body[data-theme="vision_ui"] main .bg-slate-50\/40,
+        body[data-theme="vision_ui"] main .bg-slate-100,
+        body[data-theme="vision_ui"] main .bg-slate-200,
+        body[data-theme="vision_ui"] main .bg-slate-200\/70 {
+            background-color: rgba(26, 31, 55, 0.78) !important;
+            color: #E2E8F0 !important;
+        }
+        body[data-theme="vision_ui"] main .bg-indigo-50,
+        body[data-theme="vision_ui"] main .bg-indigo-50\/40,
+        body[data-theme="vision_ui"] main .bg-indigo-50\/70,
+        body[data-theme="vision_ui"] main .bg-indigo-100 {
+            background-color: rgba(0, 117, 255, 0.18) !important;
+            color: #93C5FD !important;
+            border-color: rgba(44, 217, 255, 0.25) !important;
+        }
+        body[data-theme="vision_ui"] main .bg-sky-50,
+        body[data-theme="vision_ui"] main .bg-sky-100,
+        body[data-theme="vision_ui"] main .bg-cyan-50,
+        body[data-theme="vision_ui"] main .bg-cyan-50\/40 {
+            background-color: rgba(44, 217, 255, 0.15) !important;
+            color: #67E8F9 !important;
+            border-color: rgba(44, 217, 255, 0.28) !important;
+        }
+        body[data-theme="vision_ui"] main .bg-emerald-50,
+        body[data-theme="vision_ui"] main .bg-emerald-50\/60,
+        body[data-theme="vision_ui"] main .bg-emerald-100 {
+            background-color: rgba(1, 181, 116, 0.18) !important;
+            color: #6EE7B7 !important;
+            border-color: rgba(1, 181, 116, 0.30) !important;
+        }
+        body[data-theme="vision_ui"] main .bg-amber-50,
+        body[data-theme="vision_ui"] main .bg-amber-50\/40,
+        body[data-theme="vision_ui"] main .bg-amber-100 {
+            background-color: rgba(245, 158, 11, 0.18) !important;
+            color: #FCD34D !important;
+            border-color: rgba(245, 158, 11, 0.30) !important;
+        }
+        body[data-theme="vision_ui"] main .bg-rose-50,
+        body[data-theme="vision_ui"] main .bg-rose-100,
+        body[data-theme="vision_ui"] main .bg-red-100 {
+            background-color: rgba(244, 63, 94, 0.20) !important;
+            color: #FDA4AF !important;
+            border-color: rgba(244, 63, 94, 0.32) !important;
+        }
+        body[data-theme="vision_ui"] main .text-slate-900,
+        body[data-theme="vision_ui"] main .text-slate-800,
+        body[data-theme="vision_ui"] main .text-slate-700 {
+            color: #F8FAFC !important;
+        }
+        body[data-theme="vision_ui"] main .text-slate-600,
+        body[data-theme="vision_ui"] main .text-slate-500 {
+            color: #94A3B8 !important;
+        }
+        body[data-theme="vision_ui"] main .text-indigo-950,
+        body[data-theme="vision_ui"] main .text-indigo-900,
+        body[data-theme="vision_ui"] main .text-indigo-800,
+        body[data-theme="vision_ui"] main .text-indigo-700 {
+            color: #93C5FD !important;
+        }
+        body[data-theme="vision_ui"] main .text-sky-800,
+        body[data-theme="vision_ui"] main .text-sky-700 {
+            color: #7DD3FC !important;
+        }
+        body[data-theme="vision_ui"] main .text-emerald-900,
+        body[data-theme="vision_ui"] main .text-emerald-800,
+        body[data-theme="vision_ui"] main .text-emerald-700,
+        body[data-theme="vision_ui"] main .text-teal-700 {
+            color: #34D399 !important;
+        }
+        body[data-theme="vision_ui"] main .text-amber-900,
+        body[data-theme="vision_ui"] main .text-amber-800 {
+            color: #FCD34D !important;
+        }
+        body[data-theme="vision_ui"] main .text-rose-700,
+        body[data-theme="vision_ui"] main .text-rose-600,
+        body[data-theme="vision_ui"] main .text-red-700 {
+            color: #FDA4AF !important;
+        }
+        body[data-theme="vision_ui"] main .border-slate-100,
+        body[data-theme="vision_ui"] main .border-slate-200,
+        body[data-theme="vision_ui"] main .border-slate-200\/80,
+        body[data-theme="vision_ui"] main .border-slate-300,
+        body[data-theme="vision_ui"] main .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+        body[data-theme="vision_ui"] main .divide-y > :not([hidden]) ~ :not([hidden]) {
+            border-color: rgba(226, 232, 240, 0.12) !important;
+        }
+        body[data-theme="vision_ui"] main input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+        body[data-theme="vision_ui"] main select,
+        body[data-theme="vision_ui"] main textarea {
+            background-color: #0F1535 !important;
+            color: #F8FAFC !important;
+            border-color: rgba(148, 163, 184, 0.28) !important;
+            transition: border-color 150ms ease, box-shadow 150ms ease;
+        }
+        body[data-theme="vision_ui"] main input::placeholder,
+        body[data-theme="vision_ui"] main textarea::placeholder {
+            color: #64748B !important;
+        }
+        body[data-theme="vision_ui"] main input:focus,
+        body[data-theme="vision_ui"] main select:focus,
+        body[data-theme="vision_ui"] main textarea:focus {
+            border-color: #2CD9FF !important;
+            box-shadow: 0 0 0 3px rgba(0, 117, 255, 0.28) !important;
+            outline: none !important;
+        }
+        body[data-theme="vision_ui"] main option {
+            background-color: #0F1535;
+            color: #F8FAFC;
+        }
+        body[data-theme="vision_ui"] main tbody tr:hover {
+            background-color: rgba(0, 117, 255, 0.10) !important;
+        }
+        body[data-theme="vision_ui"] .btn-primary,
+        body[data-theme="vision_ui"] main button[type="submit"] {
+            position: relative;
+            overflow: hidden;
+            transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, filter 200ms ease;
+        }
+        body[data-theme="vision_ui"] .btn-primary {
+            background-image: linear-gradient(135deg, #0075FF 0%, #2CD9FF 100%) !important;
+            box-shadow: 0 8px 22px -6px rgba(0, 117, 255, 0.65);
+        }
+        body[data-theme="vision_ui"] .btn-primary::after,
+        body[data-theme="vision_ui"] main button[type="submit"]::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 80%;
+            height: 100%;
+            background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.34) 50%, transparent 80%);
+            transition: left 480ms cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+        }
+        body[data-theme="vision_ui"] .btn-primary:hover,
+        body[data-theme="vision_ui"] main button[type="submit"]:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.06);
+        }
+        body[data-theme="vision_ui"] .btn-primary:hover::after,
+        body[data-theme="vision_ui"] main button[type="submit"]:hover::after {
+            left: 140%;
+        }
+        body[data-theme="vision_ui"] button:active,
+        body[data-theme="vision_ui"] .btn-primary:active {
+            transform: scale(0.97);
+        }
+
         /* === MODE CETAK === */
         @media print {
             .no-print { display: none !important; }
@@ -659,7 +907,7 @@ setInterval(function () {
 @endif
 <script>
 (function () {
-    if (document.body.dataset.theme !== 'swiss_clinical') return;
+    if (!['swiss_clinical', 'vision_ui'].includes(document.body.dataset.theme)) return;
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     // Cursor-tracking spotlight on cards (delegated, lightweight)

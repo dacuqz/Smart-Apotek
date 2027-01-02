@@ -71,11 +71,11 @@
                 <input type="hidden" name="primary_color" value="{{ $setting->primary_color ?? '#0f766e' }}">
             </div>
 
-            <!-- Pemilih 4 Template Front-End -->
+            <!-- Pemilih 5 Template Front-End -->
             <?php $curTheme = $setting->theme_template ?? 'emerald_dark'; ?>
             <div class="pt-3 border-t border-slate-100">
                 <label class="block text-xs font-bold text-slate-700 mb-3">Pilih Template Front-End Aplikasi *</label>
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3.5">
 
                     <!-- Template 1: Emerald Modern -->
                     <label class="relative block rounded-xl border-2 p-3 cursor-pointer transition {{ $curTheme === 'emerald_dark' ? 'border-emerald-500 bg-emerald-50/40' : 'border-slate-200 hover:border-slate-300' }}">
@@ -188,6 +188,35 @@
                             <?php endif; ?>
                         </div>
                         <p class="text-[11px] text-slate-500 mt-1">Minimalis SaaS medis modern, putih bersih, kontras tinggi &amp; aksen teal.</p>
+                    </label>
+
+                    <!-- Template 5: Vision UI PRO (Dark Glass) -->
+                    <label class="relative block rounded-xl border-2 p-3 cursor-pointer transition {{ $curTheme === 'vision_ui' ? 'border-[#0075FF] bg-blue-950/30' : 'border-slate-200 hover:border-slate-300' }}">
+                        <input type="radio" name="theme_template" value="vision_ui" {{ $curTheme === 'vision_ui' ? 'checked' : '' }} class="sr-only peer">
+                        <div class="h-20 rounded-lg overflow-hidden border border-slate-700 flex mb-2.5 shadow-inner bg-[#060B26]">
+                            <div class="w-1/3 bg-[#0B1238] border-r border-white/10 p-2 space-y-1.5">
+                                <div class="h-2.5 w-full rounded bg-[#0075FF]"></div>
+                                <div class="h-2 w-4/5 rounded bg-white/15"></div>
+                                <div class="h-2 w-3/4 rounded bg-white/15"></div>
+                            </div>
+                            <div class="w-2/3 bg-[#060B26] flex flex-col">
+                                <div class="h-5 bg-[#0F1535] border-b border-white/10 px-2 flex items-center justify-end gap-1">
+                                    <div class="w-2 h-2 rounded-full bg-[#01B574]"></div>
+                                    <div class="w-2.5 h-2.5 rounded-full bg-[#2CD9FF]"></div>
+                                </div>
+                                <div class="p-2 grid grid-cols-2 gap-1.5 flex-1">
+                                    <div class="rounded bg-[#11183D] border border-white/15"></div>
+                                    <div class="rounded bg-[#11183D] border border-white/15"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-800">5. Vision UI PRO</span>
+                            <?php if ($curTheme === 'vision_ui'): ?>
+                                <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#0075FF] text-white font-bold">Aktif</span>
+                            <?php endif; ?>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-1">Dark glassmorphism futuristik ala Vision UI dengan cahaya biru elektrik &amp; cyan.</p>
                     </label>
 
                 </div>

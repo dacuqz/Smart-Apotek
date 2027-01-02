@@ -4,6 +4,12 @@ Dokumen ini diperbarui otomatis oleh `/usr/local/bin/sync-apotek-github.sh` seti
 
 ---
 
+## 2027-01-02 11:46:09 — Update (WEB): app/Http/Controllers/SettingController.php,resources/views/layouts/app.blade.php resources/views/settings/edit.blade.php
+- **Diubah:**
+  - `app/Http/Controllers/SettingController.php`
+  - `resources/views/layouts/app.blade.php`
+  - `resources/views/settings/edit.blade.php`
+
 ## 2026-12-29 18:58:54 — Sync update web & android: Swiss Clinical UI, Maker/Golongan/Sediaan, Alokasi Stok per Jalur, PO Kemasan & Multi-AI (`a2f62ba`)
 ## 2026-12-18 15:31:56 — feat: add pharmacy logo and user avatar upload features (`55653ff`)
 ## 2026-12-18 15:28:59 — feat: add pharmacy logo upload and display on login and settings pages (`6fd3ee7`)

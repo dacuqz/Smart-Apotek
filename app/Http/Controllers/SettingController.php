@@ -29,7 +29,7 @@ class SettingController extends Controller
             'address'            => 'nullable|string|max:500',
             'phone'              => 'nullable|string|max:50',
             'primary_color'      => 'nullable|string|max:20',
-            'theme_template'       => 'required|in:emerald_dark,clinical_light,royal_navy,swiss_clinical',
+            'theme_template'       => 'required|in:emerald_dark,clinical_light,royal_navy,swiss_clinical,vision_ui',
             'receipt_paper_size'   => 'required|in:thermal_58,thermal_76,thermal_80,a5',
             'currency_symbol'      => 'nullable|string|max:10',
             'ai_provider'          => 'nullable|in:gemini,deepseek,openai,groq,openrouter,custom',
