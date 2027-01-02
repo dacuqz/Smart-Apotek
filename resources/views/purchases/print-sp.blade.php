@@ -105,17 +105,18 @@
             font-size: 9.2pt;
             margin-bottom: 9px;
             width: 64%;
+            line-height: 1.38;
         }
         .kepada-title {
             margin-bottom: 2px;
         }
-        .dotted-line {
-            border-bottom: 1px dotted #333;
-            min-height: 15px;
-            padding: 0 2px;
+        .kepada-line {
             font-weight: 600;
-            font-size: 9pt;
-            line-height: 1.3;
+            font-size: 9.2pt;
+        }
+        .kepada-sub {
+            font-size: 8.8pt;
+            color: #222;
         }
 
         /* JUDUL SURAT PESANAN */
@@ -271,9 +272,13 @@
     <!-- KEPADA YTH -->
     <div class="kepada">
         <div class="kepada-title">Kepada Yth :</div>
-        <div class="dotted-line">{{ $supplierName }}</div>
-        <div class="dotted-line">{{ $supplierAddress }}</div>
-        <div class="dotted-line">{{ $supplierContact }}</div>
+        <div class="kepada-line">{{ $supplierName ?: '-' }}</div>
+        @if($supplierAddress)
+            <div class="kepada-sub">{{ $supplierAddress }}</div>
+        @endif
+        @if($supplierContact)
+            <div class="kepada-sub">{{ $supplierContact }}</div>
+        @endif
     </div>
 
     <!-- JUDUL -->
