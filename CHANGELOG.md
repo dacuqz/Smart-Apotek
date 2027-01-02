@@ -4,6 +4,13 @@ Dokumen ini diperbarui otomatis oleh `/usr/local/bin/sync-apotek-github.sh` seti
 
 ---
 
+## 2027-01-02 17:34:19 — Update (WEB): public/downloads/version.json,resources/views/drugs/index.blade.php resources/views/purchases/create.blade.php (+1 file lainnya)
+- **Diubah:**
+  - `public/downloads/version.json`
+  - `resources/views/drugs/index.blade.php`
+  - `resources/views/purchases/create.blade.php`
+  - `resources/views/purchases/edit.blade.php`
+
 ## 2027-01-02 17:30:01 — Update (WEB): app/Http/Controllers/Api/ApiDrugController.php,app/Http/Controllers/Api/ApiPurchaseOrderController.php app/Http/Controllers/DrugController.php (+9 file lainnya)
 - **Ditambahkan:**
   - `resources/views/purchases/edit.blade.php`

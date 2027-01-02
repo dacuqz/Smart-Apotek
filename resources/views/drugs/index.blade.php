@@ -186,7 +186,7 @@
                 <button type="button" onclick="document.getElementById('batch-box-{{ $drug->id }}').classList.toggle('hidden')" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold">+ Batch</button>
                 <button type="button" onclick="document.getElementById('transfer-box-{{ $drug->id }}').classList.toggle('hidden')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Transfer Jalur</button>
                 <button type="button" onclick="document.getElementById('history-box-{{ $drug->id }}').classList.toggle('hidden')" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-bold">Riwayat ({{ $drug->priceHistories->count() }})</button>
-                <button type="button" onclick="openDeleteDrugModal({{ $drug->id }}, '{{ addslashes($drug->name) }}', {{ (int) $totalStock }}, '{{ addslashes($drug->unit) }}')" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Hapus</button>
+                <button type="button" onclick="openDeleteDrugModal({{ $drug->id }}, '{{ addslashes($drug->name) }}', {{ (int) $drug->batches->sum('stock_qty') }}, '{{ addslashes($drug->unit) }}')" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Hapus</button>
             </div>
             <?php endif; ?>
         </div>

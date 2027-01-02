@@ -73,16 +73,22 @@
     </form>
 </div>
 
+@php
+    $poDrugsArr = $allDrugs->map(function ($d) {
+        return [
+            'id' => $d->id,
+            'name' => $d->name,
+            'maker' => $d->maker ?? '',
+            'barcode' => $d->barcode ?? '',
+            'unit' => $d->unit ?: 'Strip',
+        ];
+    })->values();
+    $poUnitsArr = $units->pluck('name')->values();
+@endphp
 <script>
-const PO_DRUGS = @json($allDrugs->map(fn($d) => [
-    'id' => $d->id,
-    'name' => $d->name,
-    'maker' => $d->maker ?? '',
-    'barcode' => $d->barcode ?? '',
-    'unit' => $d->unit ?: 'Strip',
-])->values());
+const PO_DRUGS = @json($poDrugsArr);
 
-const PO_UNITS = @json($units->pluck('name')->values());
+const PO_UNITS = @json($poUnitsArr);
 let poRowIndex = 0;
 
 function escHtml(str) {

@@ -59,17 +59,33 @@
         </div>
     </form>
 
+    @php
+        $poDrugsEditArr = $allDrugs->map(function ($d) {
+            return [
+                'id' => $d->id,
+                'name' => $d->name,
+                'maker' => $d->maker ?? '',
+                'barcode' => $d->barcode ?? '',
+                'unit' => $d->unit ?: 'Strip',
+            ];
+        })->values();
+        $poUnitsEditArr = $units->pluck('name')->values();
+        $existingPoItemsArr = $purchase->items->map(function ($it) {
+            $d = $it->drug;
+            return [
+                'drug_id' => $it->drug_id,
+                'label' => ($d->name ?? '-') . (!empty($d->maker) ? ' [' . $d->maker . ']' : '') . ' (' . ($d->unit ?? 'Strip') . ')',
+                'base_unit' => $d->unit ?? 'Strip',
+                'order_unit' => $it->order_unit ?: ($d->unit ?? 'Strip'),
+                'conversion_factor' => max(1, (int) ($it->conversion_factor ?? 1)),
+                'qty_ordered' => (int) $it->qty_ordered,
+            ];
+        })->values();
+    @endphp
     <script>
-    const PO_DRUGS = @json($allDrugs->map(fn($d) => ['id' => $d->id, 'name' => $d->name, 'maker' => $d->maker ?? '', 'barcode' => $d->barcode ?? '', 'unit' => $d->unit ?: 'Strip'])->values());
-    const PO_UNITS = @json($units->pluck('name')->values());
-    const EXISTING_ITEMS = @json($purchase->items->map(fn($it) => [
-        'drug_id' => $it->drug_id,
-        'label' => ($it->drug->name ?? '-') . (!empty($it->drug->maker) ? ' [' . $it->drug->maker . ']' : '') . ' (' . ($it->drug->unit ?? 'Strip') . ')',
-        'base_unit' => $it->drug->unit ?? 'Strip',
-        'order_unit' => $it->order_unit ?: ($it->drug->unit ?? 'Strip'),
-        'conversion_factor' => max(1, (int) ($it->conversion_factor ?? 1)),
-        'qty_ordered' => (int) $it->qty_ordered,
-    ])->values());
+    const PO_DRUGS = @json($poDrugsEditArr);
+    const PO_UNITS = @json($poUnitsEditArr);
+    const EXISTING_ITEMS = @json($existingPoItemsArr);
     let poRowIndex = 0;
 
     function escHtml(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
