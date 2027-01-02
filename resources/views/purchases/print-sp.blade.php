@@ -291,7 +291,7 @@
                 <tr>
                     <td class="no">{{ $idx + 1 }}</td>
                     <td class="nama">
-                        {{ $item->drug->name ?? '-' }}@if(!empty($item->drug->maker)) ({{ $item->drug->maker }})@endif
+                        {{ $item->drug->name ?? '-' }}
                     </td>
                     <td class="qty">{{ $item->qty_ordered }}</td>
                     <td class="satuan">
