@@ -4,6 +4,15 @@ Dokumen ini diperbarui otomatis oleh `/usr/local/bin/sync-apotek-github.sh` seti
 
 ---
 
+## 2027-01-02 14:43:46 — Update (WEB): app/Http/Controllers/Api/ApiAuthController.php,app/Http/Controllers/AuthController.php app/Http/Middleware/EnsureSingleWebSession.php (+2 file lainnya)
+- **Ditambahkan:**
+  - `app/Http/Middleware/EnsureSingleWebSession.php`
+  - `database/migrations/2027_01_02_000002_add_web_session_id_to_users_table.php`
+- **Diubah:**
+  - `app/Http/Controllers/Api/ApiAuthController.php`
+  - `app/Http/Controllers/AuthController.php`
+  - `routes/web.php`
+
 ## 2027-01-02 14:00:59 — Update (WEB): public/downloads/version.json
 - **Diubah:**
   - `public/downloads/version.json`

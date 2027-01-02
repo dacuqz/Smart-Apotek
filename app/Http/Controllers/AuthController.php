@@ -31,6 +31,10 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
+            $user = Auth::user();
+            if ($user) {
+                $user->forceFill(['web_session_id' => $request->session()->getId()])->save();
+            }
             return redirect()->intended(route('dashboard'));
         }
 
@@ -68,6 +72,10 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
+        $user = Auth::user();
+        if ($user && $user->web_session_id === $request->session()->getId()) {
+            $user->forceFill(['web_session_id' => null])->save();
+        }
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

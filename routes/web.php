@@ -20,13 +20,14 @@ use App\Http\Controllers\StockCardController;
 use App\Http\Controllers\StockOpnameController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Middleware\CheckPermission;
+use App\Http\Middleware\EnsureSingleWebSession;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::post('/recovery', [AuthController::class, 'recoverPassword'])->name('password.recover');
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', EnsureSingleWebSession::class])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::post('/profile/avatar', [AuthController::class, 'uploadAvatar'])->name('profile.avatar');
     Route::post('/profile/recovery-email', [AuthController::class, 'updateRecoveryEmail'])->name('profile.recovery-email');

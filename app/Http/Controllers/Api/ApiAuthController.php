@@ -38,6 +38,9 @@ class ApiAuthController extends Controller
             ], 401);
         }
 
+        // Batasi 1 perangkat Android aktif per akun (cabut token perangkat lama)
+        $user->tokens()->delete();
+
         $device = $validated['device_name'] ?? 'android-app';
         $token = $user->createToken($device)->plainTextToken;
         $setting = Setting::first();
