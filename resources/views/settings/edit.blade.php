@@ -74,12 +74,20 @@
             <!-- Pemilih 5 Template Front-End -->
             <?php $curTheme = $setting->theme_template ?? 'emerald_dark'; ?>
             <div class="pt-3 border-t border-slate-100">
-                <label class="block text-xs font-bold text-slate-700 mb-3">Pilih Template Front-End Aplikasi *</label>
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3.5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700">Pilih Template Front-End Aplikasi *</label>
+                        <p class="text-[11px] text-slate-500">Klik kartu tema untuk melihat preview langsung, lalu klik <strong>Terapkan Tema</strong>.</p>
+                    </div>
+                    <button type="submit" class="btn-primary px-4 py-1.5 rounded-lg text-xs font-bold shadow-sm">
+                        Terapkan Tema
+                    </button>
+                </div>
+                <div id="theme-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3.5">
 
                     <!-- Template 1: Emerald Modern -->
-                    <label class="relative block rounded-xl border-2 p-3 cursor-pointer transition {{ $curTheme === 'emerald_dark' ? 'border-emerald-500 bg-emerald-50/40' : 'border-slate-200 hover:border-slate-300' }}">
-                        <input type="radio" name="theme_template" value="emerald_dark" {{ $curTheme === 'emerald_dark' ? 'checked' : '' }} class="sr-only peer">
+                    <label data-theme-card="emerald_dark" class="theme-card relative block rounded-xl border-2 p-3 cursor-pointer transition {{ $curTheme === 'emerald_dark' ? 'border-emerald-500 ring-2 ring-emerald-400/50 bg-emerald-50/40' : 'border-slate-200 hover:border-slate-300' }}">
+                        <input type="radio" name="theme_template" value="emerald_dark" onchange="onSelectThemeCard(this.value)" {{ $curTheme === 'emerald_dark' ? 'checked' : '' }} class="sr-only peer">
                         <div class="h-20 rounded-lg overflow-hidden border border-slate-200 flex mb-2.5 shadow-inner">
                             <div class="w-1/3 bg-[#063b36] p-2 space-y-1.5">
                                 <div class="h-2.5 w-full rounded bg-emerald-500"></div>
@@ -106,8 +114,8 @@
                     </label>
 
                     <!-- Template 2: Clinical Light -->
-                    <label class="relative block rounded-xl border-2 p-3 cursor-pointer transition {{ $curTheme === 'clinical_light' ? 'border-sky-500 bg-sky-50/40' : 'border-slate-200 hover:border-slate-300' }}">
-                        <input type="radio" name="theme_template" value="clinical_light" {{ $curTheme === 'clinical_light' ? 'checked' : '' }} class="sr-only peer">
+                    <label data-theme-card="clinical_light" class="theme-card relative block rounded-xl border-2 p-3 cursor-pointer transition {{ $curTheme === 'clinical_light' ? 'border-sky-500 ring-2 ring-sky-400/50 bg-sky-50/40' : 'border-slate-200 hover:border-slate-300' }}">
+                        <input type="radio" name="theme_template" value="clinical_light" onchange="onSelectThemeCard(this.value)" {{ $curTheme === 'clinical_light' ? 'checked' : '' }} class="sr-only peer">
                         <div class="h-20 rounded-lg overflow-hidden border border-slate-200 flex mb-2.5 shadow-inner">
                             <div class="w-1/3 bg-white border-r border-slate-200 p-2 space-y-1.5">
                                 <div class="h-2.5 w-full rounded bg-sky-600"></div>
@@ -134,8 +142,8 @@
                     </label>
 
                     <!-- Template 3: Royal Navy -->
-                    <label class="relative block rounded-xl border-2 p-3 cursor-pointer transition {{ $curTheme === 'royal_navy' ? 'border-amber-500 bg-amber-50/40' : 'border-slate-200 hover:border-slate-300' }}">
-                        <input type="radio" name="theme_template" value="royal_navy" {{ $curTheme === 'royal_navy' ? 'checked' : '' }} class="sr-only peer">
+                    <label data-theme-card="royal_navy" class="theme-card relative block rounded-xl border-2 p-3 cursor-pointer transition {{ $curTheme === 'royal_navy' ? 'border-amber-500 ring-2 ring-amber-400/50 bg-amber-50/40' : 'border-slate-200 hover:border-slate-300' }}">
+                        <input type="radio" name="theme_template" value="royal_navy" onchange="onSelectThemeCard(this.value)" {{ $curTheme === 'royal_navy' ? 'checked' : '' }} class="sr-only peer">
                         <div class="h-20 rounded-lg overflow-hidden border border-slate-200 flex mb-2.5 shadow-inner">
                             <div class="w-1/3 bg-[#172554] p-2 space-y-1.5">
                                 <div class="h-2.5 w-full rounded bg-amber-400"></div>
@@ -162,8 +170,8 @@
                     </label>
 
                     <!-- Template 4: Swiss Clinical Clean -->
-                    <label class="relative block rounded-xl border-2 p-3 cursor-pointer transition {{ $curTheme === 'swiss_clinical' ? 'border-[#0891B2] bg-cyan-50/40' : 'border-slate-200 hover:border-slate-300' }}">
-                        <input type="radio" name="theme_template" value="swiss_clinical" {{ $curTheme === 'swiss_clinical' ? 'checked' : '' }} class="sr-only peer">
+                    <label data-theme-card="swiss_clinical" class="theme-card relative block rounded-xl border-2 p-3 cursor-pointer transition {{ $curTheme === 'swiss_clinical' ? 'border-[#0891B2] ring-2 ring-cyan-400/50 bg-cyan-50/40' : 'border-slate-200 hover:border-slate-300' }}">
+                        <input type="radio" name="theme_template" value="swiss_clinical" onchange="onSelectThemeCard(this.value)" {{ $curTheme === 'swiss_clinical' ? 'checked' : '' }} class="sr-only peer">
                         <div class="h-20 rounded-lg overflow-hidden border border-slate-200 flex mb-2.5 shadow-inner">
                             <div class="w-1/3 bg-white border-r border-slate-200 p-2 space-y-1.5">
                                 <div class="h-2.5 w-full rounded bg-[#0891B2]"></div>
@@ -191,8 +199,8 @@
                     </label>
 
                     <!-- Template 5: Vision UI PRO (Dark Glass) -->
-                    <label class="relative block rounded-xl border-2 p-3 cursor-pointer transition {{ $curTheme === 'vision_ui' ? 'border-[#0075FF] bg-blue-950/30' : 'border-slate-200 hover:border-slate-300' }}">
-                        <input type="radio" name="theme_template" value="vision_ui" {{ $curTheme === 'vision_ui' ? 'checked' : '' }} class="sr-only peer">
+                    <label data-theme-card="vision_ui" class="theme-card relative block rounded-xl border-2 p-3 cursor-pointer transition {{ $curTheme === 'vision_ui' ? 'border-[#0075FF] ring-2 ring-blue-400/60 bg-blue-950/30' : 'border-slate-200 hover:border-slate-300' }}">
+                        <input type="radio" name="theme_template" value="vision_ui" onchange="onSelectThemeCard(this.value)" {{ $curTheme === 'vision_ui' ? 'checked' : '' }} class="sr-only peer">
                         <div class="h-20 rounded-lg overflow-hidden border border-slate-700 flex mb-2.5 shadow-inner bg-[#060B26]">
                             <div class="w-1/3 bg-[#0B1238] border-r border-white/10 p-2 space-y-1.5">
                                 <div class="h-2.5 w-full rounded bg-[#0075FF]"></div>
@@ -220,6 +228,19 @@
                     </label>
 
                 </div>
+                <script>
+                function onSelectThemeCard(val) {
+                    document.querySelectorAll('#theme-cards-grid .theme-card').forEach(card => {
+                        const isSel = card.getAttribute('data-theme-card') === val;
+                        card.style.outline = isSel ? '2px solid #0075FF' : 'none';
+                        card.style.outlineOffset = isSel ? '2px' : '0';
+                        card.style.borderColor = isSel ? '#2CD9FF' : '';
+                    });
+                    if (document.body) {
+                        document.body.dataset.theme = val;
+                    }
+                }
+                </script>
             </div>
 
             @if(strtolower(auth()->user()->role ?? '') === 'admin')

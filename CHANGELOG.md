@@ -4,6 +4,10 @@ Dokumen ini diperbarui otomatis oleh `/usr/local/bin/sync-apotek-github.sh` seti
 
 ---
 
+## 2027-01-02 18:39:10 — Update (WEB): resources/views/settings/edit.blade.php
+- **Diubah:**
+  - `resources/views/settings/edit.blade.php`
+
 ## 2027-01-02 18:17:47 — Update (WEB): resources/views/purchases/print-sp.blade.php
 - **Diubah:**
   - `resources/views/purchases/print-sp.blade.php`
