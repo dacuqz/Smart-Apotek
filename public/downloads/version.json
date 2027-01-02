@@ -1,9 +1,9 @@
 {
-  "version_name": "1.0.19",
-  "version_code": 19,
+  "version_name": "1.0.20",
+  "version_code": 20,
   "min_supported_version_code": 1,
   "apk_file": "maranatha-pos.apk",
-  "release_notes": "Login menggunakan Username saja (tanpa email) + preferensi tema per-user berbasis username.",
+  "release_notes": "Migrasi alamat server produksi ke https://apotek.maranatha.id.",
   "force_update": false,
   "updated_at": "2027-01-02"
 }
